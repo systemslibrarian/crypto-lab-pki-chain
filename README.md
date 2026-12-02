@@ -30,6 +30,8 @@ A **Reset lab** button restores every scenario to its defaults, and **CRL** / **
 
 Ordinary submissions issue a new serial and sign it with the demo intermediate CA. An inclusion proof covers the submitted JSON entry. Verifying that proof alone does not validate the certificate or its issuer. The separate monitor checks for an unexpected issuer name.
 
+RFC 5280 §§6.1–6.1.1 treat the trust anchor as an input to path validation. This example adds explicit validity and self-signature checks to the root fixture and checks the intermediate and leaf separately.
+
 The Merkle tree hashing follows RFC 6962 §2.1 — leaves prefixed with `0x00`, interior nodes with `0x01`, and trees split at the largest power of two with no lone-node duplication — so inclusion and consistency proofs are the same compact `O(log n)` artifacts a real CT log produces, not a recomputation over the whole log.
 
 ## What Can Go Wrong
@@ -38,7 +40,7 @@ The Merkle tree hashing follows RFC 6962 §2.1 — leaves prefixed with `0x00`, 
 - **CA compromise blast radius** — key theft does not invalidate existing signatures or reveal descendant private keys. Policy can distrust an issuer’s subtree, but an unconstrained still-trusted issuer can also mint accepted impersonations of names served by a sibling. Signed name constraints must be enforced by the client. This lab implements a DNS-only subset, not complete X.509 path validation.
 - **CRL and OCSP freshness** — signed status is only useful when it is current and from an authorized source. A valid signature on an old status does not establish current status. This lab demonstrates the difference with a directly issuer-signed JSON OCSP toy; it does not parse or authenticate CRL files.
 - **CT log split-view attack** — a misbehaving log can show different views to different monitors, and verifying proofs does not catch it: inside each view nothing was rewritten, so every inclusion and consistency proof it hands out verifies. Detection comes from comparing signed tree heads across observers; two conflicting heads for one log are the proof of misbehaviour (RFC 6962 §5, §7.3). This lab generates and verifies proofs against one view, so it shows the limit rather than the detection.
-- **Signature algorithm confusion** — ECDSA P-256 signatures are tied to the `SHA-256` hash; using a different hash parameter at verification time silently fails rather than throwing in some WebCrypto implementations.
+- **Signature algorithm selection** — this lab configures ECDSA with P-256 and SHA-256. [RFC 9846 §4.2.3](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.2.3) defines that pairing as the TLS scheme `ecdsa_secp256r1_sha256`. The ECDSA API specifies the curve and hash separately.
 
 ## Real-World Usage
 
@@ -58,10 +60,9 @@ Sources:
 
 ### Where these mechanisms are used
 
-- **Let's Encrypt** — its roots are RSA 4096 (ISRG Root X1) and ECDSA P-384 (ISRG Root X2), its active intermediates are ECDSA P-384 or RSA 2048, and a subscriber certificate is issued from the intermediate matching the key the subscriber submitted — RSA 2048, 3072 or 4096, or ECDSA P-256 or P-384 ([certificates](https://letsencrypt.org/certificates/), [integration guide](https://letsencrypt.org/docs/integration-guide/)). It [submits all certificates it issues to CT logs](https://letsencrypt.org/docs/ct-logs/). The two-SCT floor is browser root-programme policy, not a Baseline Requirement: [Chrome](https://googlechrome.github.io/CertificateTransparency/ct_policy.html) and [Apple](https://support.apple.com/en-us/103214) each require SCTs from at least two distinct CT logs for certificates valid 180 days or less (three for longer), while [CA/Browser Forum TLS BR 2.3.1](https://cabforum.org/working-groups/server/baseline-requirements/documents/CA-Browser-Forum-TLS-BR-2.3.1.pdf) defines Precertificates (§7.1.2.9) and permits SCT embedding but does not require logging.
-- **Google Chrome** — has enforced CT inclusion for all publicly trusted TLS certificates since April 2018; connections to sites with certificates not logged in a trusted CT log are rejected.
-- **Apple platforms** — Safari and iOS enforce CT policy requiring certificates to include SCTs from at least two approved logs before the TLS handshake is accepted.
-- **ACME protocol (RFC 8555)** — the automated certificate issuance protocol used by Let's Encrypt and other CAs encodes the Root → Intermediate → Leaf chain model directly in its order and finalization flow.
+- **Let's Encrypt** — ISRG Root X1 and Root X2 are examples. See its [live certificate inventory](https://letsencrypt.org/certificates/) for active roots, intermediates and alternate chains, and its [CT log documentation](https://letsencrypt.org/docs/ct-logs/) for its logging practice.
+- **Browser CT policy** — [Chrome](https://googlechrome.github.io/CertificateTransparency/ct_policy.html) and [Apple](https://support.apple.com/en-us/103214) set conditions for acceptable SCTs and permitted delivery methods. An SCT promises inclusion on the log’s schedule. A Merkle inclusion proof verifies membership under a particular root. The teaching log inserts entries immediately.
+- **ACME protocol** — [RFC 8555 §§7.4.2 and 9.1](https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4.2) automates issuance and delivery of a certificate chain. The root, intermediate and leaf shown here are one example topology.
 - **Mozilla NSS / Firefox** — maintains an independent root CA trust store (distinct from the OS store), demonstrating exactly the trust-store divergence shown in Exhibit 3.
 
 ## How to Run Locally

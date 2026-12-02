@@ -54,6 +54,24 @@ async function open(page: Page): Promise<void> {
   await expect(page.locator('.step-list li').first()).toBeVisible();
 }
 
+test('keyboard keeps its place after certificate selection and validation', async ({ page }) => {
+  await open(page);
+  const leaf = page.locator('[data-select="leaf"]');
+  await leaf.focus();
+  await page.keyboard.press('Enter');
+  await expect(page.getByRole('region', { name: 'Certificate details for leaf' })).toBeVisible();
+  await expect(leaf).toBeFocused();
+
+  const validate = page.locator('#run-validation');
+  const originalButton = await validate.elementHandle();
+  await validate.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForFunction(element => !element.isConnected, originalButton);
+  await expect(validate).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.locator('[data-tamper="root"]')).toBeFocused();
+});
+
 test('the normal chain visibly checks intermediate dates along with root and leaf', async ({ page }) => {
   await open(page);
   const rendered = await steps(page);

@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { createCtLog, issueLogCertificate } from './ct';
+import { createCtLog, issueLogCertificate, reconstructInclusionRoot } from './ct';
 import { createDemoChain, createTrustStore, validateChain, type Certificate } from './pki';
 
 async function makeCerts(count: number): Promise<Certificate[]> {
@@ -53,6 +53,22 @@ describe('CT Merkle inclusion proofs (RFC 6962)', () => {
         expect(proof.auditPath.length).toBeLessThanOrEqual(Math.ceil(Math.log2(Math.max(2, n))));
       }
     }
+  });
+
+  it('reconstructs the actual root independently of the expected root on the proof', async () => {
+    const log = await createCtLog();
+    for (const cert of await makeCerts(4)) await log.submitCertificate(cert);
+    const [a, b, c, d] = log.leaves.map(leaf => leaf.certHash);
+    const join = async (left: string, right: string) => {
+      const bytes = new Uint8Array(65);
+      bytes[0] = 1;
+      for (const [i, pair] of (left + right).match(/../g)!.entries()) bytes[i + 1] = Number.parseInt(pair, 16);
+      const root = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes));
+      return Array.from(root, value => value.toString(16).padStart(2, '0')).join('');
+    };
+    const independentRoot = await join(await join(a, b), await join(c, d));
+    const proof = await log.generateInclusionProof(1);
+    expect(await reconstructInclusionRoot({ ...proof, rootHash: corrupt(proof.rootHash) })).toBe(independentRoot);
   });
 
   it('rejects an inclusion proof with a corrupted root hash', async () => {

@@ -158,6 +158,17 @@ async function hashNode(leftHex: string, rightHex: string): Promise<string> {
   return sha256Hex(concatBytes(new Uint8Array([0x01]), hexToBytes(leftHex), hexToBytes(rightHex)));
 }
 
+/** Reconstruct the root represented by the leaf and its ordered audit path. */
+export async function reconstructInclusionRoot(proof: InclusionProof): Promise<string> {
+  let current = proof.leafHash;
+  for (const sibling of proof.auditPath) {
+    current = sibling.position === 'left'
+      ? await hashNode(sibling.hash, current)
+      : await hashNode(current, sibling.hash);
+  }
+  return current;
+}
+
 /** Largest power of two strictly less than n (n >= 2). */
 function largestPowerOfTwoBelow(n: number): number {
   let k = 1;
@@ -448,15 +459,7 @@ export async function createCtLog(): Promise<CtLog> {
       return buildTree(leafHashesUpTo(treeSize));
     },
     async verifyInclusionProof(proof: InclusionProof): Promise<boolean> {
-      let current = proof.leafHash;
-      for (const sibling of proof.auditPath) {
-        if (sibling.position === 'left') {
-          current = await hashNode(sibling.hash, current);
-        } else {
-          current = await hashNode(current, sibling.hash);
-        }
-      }
-      return current === proof.rootHash;
+      return await reconstructInclusionRoot(proof) === proof.rootHash;
     },
     async generateConsistencyProof(oldSize: number, newSize: number): Promise<ConsistencyProof> {
       if (oldSize < 1 || newSize < 1) {

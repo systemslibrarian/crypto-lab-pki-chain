@@ -4,6 +4,7 @@ import {
   createCtLog,
   issueLogCertificate,
   nodeKey,
+  reconstructInclusionRoot,
   type CtLog,
   type InclusionProof,
   type MerkleTreeNode,
@@ -59,7 +60,7 @@ interface AppState {
   proofTarget: number;
   latestSct: SignedCertificateTimestamp | null;
   latestProof: InclusionProof | null;
-  latestProofValid: boolean | null;
+  latestProofRoot: string | null;
   latestConsistency: ConsistencyProof | null;
   latestConsistencyValid: boolean | null;
   misissuance: MisissuanceResult | null;
@@ -178,8 +179,8 @@ function pqProfiles(state: AppState): PqProfile[] {
   const classicalSig = state.chain.leaf.cert.signature.byteLength;
   const classicalKey = 65; // Uncompressed P-256 public point: 1 + 32 + 32 bytes.
 
-  // Post-quantum sizes are NIST FIPS 204 ML-DSA-44 reference values. WebCrypto
-  // cannot yet produce ML-DSA signatures, so these are stated, not generated.
+  // Post-quantum sizes are NIST FIPS 204 ML-DSA-44 reference values.
+  // This lab generates only the classical P-256 chain.
   const mldsaSig = 2420;
   const mldsaKey = 1312;
 
@@ -260,7 +261,7 @@ const SCOPE: ScopeCard[] = [
     bullets: [
       'Real ECDSA P-256 over SHA-256 signing and verification via <code>crypto.subtle</code> — no simulated signatures anywhere.',
       'The Root &rarr; Intermediate &rarr; Leaf issuance structure, including the root signing itself.',
-      'The RFC 5280 validation logic this lab exercises: issuer/subject linkage at every link, signature verification at every link, validity-window checks, and trust-anchor membership.',
+      'Selected RFC 5280 validation concepts: issuer names, signatures and validity windows for the intermediate and leaf. A separately configured trust anchor is an input. This lab adds a date and self-signature check for its root fixture.',
       'Revocation as a <em>separate</em> check that can fail an otherwise perfectly-signed chain — the CRL and OCSP toggles both do this.',
       'CA compromise blast radius: a compromised issuer taints every certificate beneath it in the path.',
       'Certificate Transparency per RFC 6962 — real Merkle inclusion and consistency proofs over real SHA-256.',
@@ -279,10 +280,10 @@ const SCOPE: ScopeCard[] = [
   {
     heading: 'Where exactness is compressed for teaching',
     bullets: [
-      'Each validation path is fixed at three certificates; the sibling experiment provides two such paths under one root. Real validators do <em>path building</em> — searching a pool of candidate issuers, possibly finding several valid paths or none.',
+      'This lab shows a trust anchor and two path certificates. The root’s date and self-signature are extra lab checks. The sibling experiment provides two paths under one root. Real validators do <em>path building</em> — searching a pool of candidate issuers, possibly finding several valid paths or none.',
       'The CRL checkbox and revoked-status map are unsigned teaching inputs, not real CRL or OCSP protocol messages. The good/stale response toy signs JSON with the direct issuer key and checks signature and time window. There is no RFC 6960 ASN.1 encoding, delegated responder certificate, nonce, stapling, network retrieval, or real CRL signature/freshness validation. The fail-open versus strict choice is this lab’s explicit relying-party policy.',
       '&ldquo;Tamper&rdquo; appends a marker to a signed field after issuance. That is a deliberately obvious modification; the point being demonstrated is that <em>any</em> change to signed bytes breaks the signature, not that this particular change is realistic.',
-      'ML-DSA signature and key sizes in Exhibit 6 are FIPS 204 reference figures, not measured — WebCrypto cannot generate ML-DSA keys. The classical P-256 bar <em>is</em> measured from this lab&rsquo;s live chain.',
+      'ML-DSA signature and key sizes in Exhibit 6 are FIPS 204 reference figures. The classical P-256 bar is measured from this lab&rsquo;s live chain.',
     ],
   },
 ];
@@ -539,7 +540,7 @@ function merkleTreeMarkup(state: AppState): string {
   let legend = '';
   let rootCompare = '';
   if (hasProof && proof) {
-    const match = state.latestProofValid === true;
+    const match = state.latestProofRoot === tree.hash;
     legend = `
       <ul class="mtree-legend" aria-label="Merkle proof legend">
         <li><span class="swatch sw-target" aria-hidden="true"></span> Target leaf being proved</li>
@@ -550,7 +551,7 @@ function merkleTreeMarkup(state: AppState): string {
       <div class="root-compare" role="group" aria-label="Root comparison">
         <div class="root-line">
           <span class="root-tag">Recomputed root</span>
-          <span class="mono root-hash ${match ? 'pass' : 'fail'}">${shortHex(proof.rootHash, 10)}</span>
+          <span class="mono root-hash ${match ? 'pass' : 'fail'}">${shortHex(state.latestProofRoot ?? '', 10)}</span>
         </div>
         <div class="root-eq ${match ? 'pass' : 'fail'}" aria-hidden="true">${match ? '=' : '≠'}</div>
         <div class="root-line">
@@ -728,12 +729,12 @@ function exhibitsMarkup(state: AppState): string {
       </div>
       ${signVerifyMarkup(state)}
       <p class="incident-note"><strong>Encoding note:</strong> these are not real X.509 certificates. A certificate here is a JavaScript object, and the bytes that get signed are its <code>JSON.stringify</code> serialization &mdash; there is no ASN.1 or DER anywhere in this lab. It exercises selected RFC 5280 concepts, not complete path validation. <a href="#scope">What that leaves out &rarr;</a></p>
-      <p class="teach"><strong>How trust flows:</strong> each certificate carries the <em>subject</em>&rsquo;s public key, signed by its <em>issuer</em>&rsquo;s private key. The Root signs itself; it signs the Intermediate; the Intermediate signs the Leaf. Trust an anchor and you transitively trust everything it vouches for &mdash; until one signature fails to verify.</p>
+      <p class="teach"><strong>How trust flows:</strong> each certificate carries the <em>subject</em>&rsquo;s public key, signed by its <em>issuer</em>&rsquo;s private key. The Root signs itself; it signs the Intermediate; the Intermediate signs the Leaf. A configured trust anchor supplies the starting name and key. Signature, validity, revocation and policy checks answer separate questions about the path.</p>
     </section>
 
     <section class="panel exhibit" id="exhibit-2" aria-labelledby="ex2-heading">
       <h2 id="ex2-heading">Exhibit 2 &mdash; Chain Validation</h2>
-      <p class="caption">Real WebCrypto signature verification at every link, plus trust anchor and revocation checks.</p>
+      <p class="caption">WebCrypto verifies signatures. The lab separately checks validity dates, the selected trust anchor and revocation evidence.</p>
       <div class="control-row" role="toolbar" aria-label="Validation controls">
         <button id="run-validation" class="btn" type="button">Run Validation</button>
         <button class="btn ghost ${state.tamperedNodes.has('root') ? 'tampered' : ''}" data-tamper="root" type="button" aria-pressed="${state.tamperedNodes.has('root')}">${tamperLabel('root', 'Root')}</button>
@@ -833,7 +834,7 @@ function exhibitsMarkup(state: AppState): string {
       </div>
       <p>Consistency proof: ${state.latestConsistency ? `old=${state.latestConsistency.oldSize} &rarr; new=${state.latestConsistency.newSize}, path=${state.latestConsistency.proof.length} hash${state.latestConsistency.proof.length === 1 ? '' : 'es'}, verify=<strong class="${state.latestConsistencyValid ? 'pass' : 'fail'}">${state.latestConsistencyValid ? 'true' : 'false'}</strong>` : 'Not generated.'}</p>
       <p class="status ${state.misissuance ? (state.misissuance.suspicious ? 'fail' : 'pass') : 'unknown'}" role="status" aria-live="polite">Misissuance monitor: ${state.misissuance ? state.misissuance.reason : 'No monitor check run.'}</p>
-      <p class="teach"><strong>What the proofs guarantee (RFC 6962):</strong> the <em>inclusion proof</em> shows your certificate is in the log using only ~log&#8322;(n) sibling hashes (highlighted above) &mdash; not the whole log. &ldquo;verify=true&rdquo; literally means <em>these two root hashes match</em>: the root you rebuild from the leaf plus those few siblings equals the root the log already published. The <em>consistency proof</em> shows the new tree only <em>appended</em> to the old one and rewrote no history, again with a handful of hashes. Together they make two kinds of misbehaviour detectable: a log cannot deny that a certificate it issued an SCT for is in the tree, and it cannot rewrite a history a client has already anchored. A <em>split view</em> is the kind they do not catch &mdash; a log keeping two histories hands each client proofs that <em>do</em> verify, because within each view nothing was rewritten. That one is caught by comparing signed tree heads between observers: two conflicting tree heads for the same log are themselves the proof of misbehaviour (RFC 6962 &sect;5 and &sect;7.3). See <a href="https://systemslibrarian.github.io/crypto-lab-key-mirror/" target="_blank" rel="noopener noreferrer">Key Mirror</a> for a consistency proof passing across a fork.</p>
+      <p class="teach"><strong>What the log evidence establishes:</strong> an SCT is the log’s signed promise to include the entry within its Maximum Merge Delay. This classroom log inserts the entry immediately. An inclusion proof shows that the entry is committed under a specific tree root. A consistency proof shows that a later tree extends an earlier one by appending entries. A single view cannot establish that every observer received the same history. Comparing authenticated tree heads can expose inconsistent views. Certificate validation and browser CT policy are separate: browsers have rules for acceptable SCTs, while an inclusion proof alone establishes membership under the checked root. See <a href="https://www.rfc-editor.org/rfc/rfc6962.html#section-3">RFC 6962 §3</a> and <a href="https://googlechrome.github.io/CertificateTransparency/ct_policy.html">Chrome’s CT policy</a>.</p>
     </section>
 
     <section class="panel exhibit" id="exhibit-6" aria-labelledby="ex6-heading">
@@ -854,7 +855,7 @@ function exhibitsMarkup(state: AppState): string {
       <p><strong>Public key footprint:</strong> ${activePq.keyBytes.toLocaleString()} bytes</p>
       <p>${activePq.note}</p>
       <p class="incident-note"><strong>Verification policy matters:</strong> if an attacker forges the classical signature but cannot forge ML-DSA, AND rejects the forged object; OR accepts it. This is a conceptual case, not a live hybrid verifier. A mixed chain uses different algorithms at different levels: a PQ root alone does not protect classical lower links. <a href="https://eprint.iacr.org/2021/1447">Mixed-chain migration research</a>.</p>
-      <p class="incident-note">Compatibility note: browsers currently validate classical WebPKI signatures; PQ rollouts are expected to use hybrid certificates first. ML-DSA sizes are FIPS 204 reference values — WebCrypto cannot yet generate them.</p>
+      <p class="incident-note">This lab generates its P-256 signatures in WebCrypto and uses FIPS 204 reference values for ML-DSA. WebCrypto algorithm support depends on browser and version. Availability in the API is separate from browser TLS certificate acceptance.</p>
     </section>
 
     <section class="panel exhibit" id="scope" aria-labelledby="scope-heading">
@@ -899,7 +900,7 @@ async function resetLab(state: AppState): Promise<void> {
   state.proofTarget = -1;
   state.latestSct = null;
   state.latestProof = null;
-  state.latestProofValid = null;
+  state.latestProofRoot = null;
   state.latestConsistency = null;
   state.latestConsistencyValid = null;
   state.misissuance = null;
@@ -916,14 +917,20 @@ function bindEvents(state: AppState): void {
 
   document.querySelectorAll<HTMLButtonElement>('[data-select]').forEach((button) => {
     button.addEventListener('click', () => {
-      state.selectedNode = button.dataset.select as CertNode;
+      const selected = button.dataset.select as CertNode;
+      const hadFocus = document.activeElement === button;
+      state.selectedNode = selected;
       render(state);
+      if (hadFocus) document.querySelector<HTMLButtonElement>(`[data-select="${selected}"]`)?.focus({ preventScroll: true });
     });
   });
 
-  document.querySelector<HTMLButtonElement>('#run-validation')?.addEventListener('click', async () => {
+  document.querySelector<HTMLButtonElement>('#run-validation')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
     await recomputeValidation(state);
+    const hadFocus = document.activeElement === button;
     render(state);
+    if (hadFocus) document.querySelector<HTMLButtonElement>('#run-validation')?.focus({ preventScroll: true });
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-tamper]').forEach((button) => {
@@ -995,27 +1002,27 @@ function bindEvents(state: AppState): void {
     render(state);
   });
 
-  document.querySelector<HTMLButtonElement>('#ct-proof')?.addEventListener('click', async () => {
+  async function showInclusionProof(target: number): Promise<void> {
+    const log = state.ctLog;
+    const size = log.size;
+    state.proofTarget = target;
+    const proof = await log.generateInclusionProof(target);
+    const root = await reconstructInclusionRoot(proof);
+    if (state.ctLog !== log || log.size !== size || state.proofTarget !== target) return;
+    state.latestProof = proof;
+    state.latestProofRoot = root;
+    render(state);
+  }
+
+  document.querySelector<HTMLButtonElement>('#ct-proof')?.addEventListener('click', () => {
     const target = state.proofTarget >= 0 && state.proofTarget < state.ctLog.size
       ? state.proofTarget
       : state.ctLog.size - 1;
-    if (target < 0) {
-      return;
-    }
-    state.proofTarget = target;
-    state.latestProof = await state.ctLog.generateInclusionProof(target);
-    state.latestProofValid = await state.ctLog.verifyInclusionProof(state.latestProof);
-    render(state);
+    if (target >= 0) void showInclusionProof(target);
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-leaf-index]').forEach((button) => {
-    button.addEventListener('click', async () => {
-      const idx = Number(button.dataset.leafIndex);
-      state.proofTarget = idx;
-      state.latestProof = await state.ctLog.generateInclusionProof(idx);
-      state.latestProofValid = await state.ctLog.verifyInclusionProof(state.latestProof);
-      render(state);
-    });
+    button.addEventListener('click', () => void showInclusionProof(Number(button.dataset.leafIndex)));
   });
 
   document.querySelector<HTMLButtonElement>('#ct-consistency')?.addEventListener('click', async () => {
@@ -1041,7 +1048,7 @@ function bindEvents(state: AppState): void {
     // consistency readout kept reporting "old=2 → new=3, verify=true" against a
     // tree that had already grown to 4 — a verdict outliving its input.
     state.latestProof = null;
-    state.latestProofValid = null;
+    state.latestProofRoot = null;
     state.latestConsistency = null;
     state.latestConsistencyValid = null;
     await refreshCtTree(state);
@@ -1101,7 +1108,7 @@ async function init(): Promise<void> {
     proofTarget: -1,
     latestSct: null,
     latestProof: null,
-    latestProofValid: null,
+    latestProofRoot: null,
     latestConsistency: null,
     latestConsistencyValid: null,
     misissuance: null,
