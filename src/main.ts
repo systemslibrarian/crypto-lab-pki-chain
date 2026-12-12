@@ -1,5 +1,6 @@
 import { siblingsView } from './siblings-view';
 import './style.css';
+import { curveStatusMarkup } from './curve-status';
 import {
   createCtLog,
   issueLogCertificate,
@@ -72,6 +73,9 @@ const app = document.querySelector<HTMLDivElement>('#app');
 if (!app) {
   throw new Error('Missing app root element.');
 }
+
+// Dismissal lasts for this page view, including interactive re-renders.
+let curveStatusDismissed = false;
 
 const TAMPER_MARK = ' [tampered]';
 
@@ -192,7 +196,7 @@ function pqProfiles(state: AppState): PqProfile[] {
       sigBytes: classicalSig,
       keyBytes: classicalKey,
       measured: true,
-      note: 'Today’s WebPKI baseline. Tiny artifacts, universal browser and HSM support — but Shor’s algorithm breaks it once a cryptographically relevant quantum computer exists.',
+      note: 'Measured P-256 teaching example. WebCrypto support is separate from browser trust policy: Chrome plans to reject P-256 CA keys in chains to its Root Store from 15 March 2027. This lab’s synthetic validator does not implement that rule; see the Chrome policy panel.',
     },
     {
       mode: 'mldsa',
@@ -695,6 +699,17 @@ function exhibitsMarkup(state: AppState): string {
       </aside>
     </header>
 
+    ${curveStatusMarkup(curveStatusDismissed)}
+
+    <section class="panel exhibit" id="chrome-ca-policy" aria-labelledby="chrome-ca-heading">
+      <h2 id="chrome-ca-heading" tabindex="-1">Chrome policy: CA keys and leaf keys</h2>
+      <p><strong>OFFICIAL ACTION:</strong> from <time datetime="2027-03-15">15 March 2027</time>, Chrome intends to reject a chain to a Chrome Root Store root if any CA key uses ECDSA P-256, including a root, intermediate, or cross-certificate. Affected sites will show a full-page certificate warning. Leaf P-256 keys are encouraged to migrate but are not blocked by this rule. Locally trusted private PKIs are excluded. <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Chrome announcement</a> · <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o">Root Program scope</a>.</p>
+      <p><strong>Read this lab’s chain:</strong> its Root CA and Intermediate CA both use P-256. Either CA key would trip the rule in an equivalent chain to a Chrome Root Store root. Its P-256 Leaf key would not trip this CA-key rule by itself.</p>
+      <p><strong>Replacement example:</strong> a P-384 root signs a P-384 intermediate, which signs the leaf. No CA in that example uses P-256. This illustrates the CA-key condition only; all other certificate requirements still apply. Chrome prefers replacement chains that meet CNSA 1.0. This lab continues to generate its original P-256 teaching chain.</p>
+      <p><strong>Why CA keys matter:</strong> a forged signature from an unconstrained, still-trusted CA could authorize a certificate for any site, if the resulting chain meets the client’s other requirements. A leaf key represents one certificate holder. This difference explains the reach of a CA-key policy; it does not identify an undisclosed attack.</p>
+      <p class="teach"><strong>Policy boundary:</strong> the Browser, OS and Application stores below are synthetic teaching configurations. An ACCEPTED result reports this lab’s selected checks, not Chrome’s certificate acceptance. This panel explains the announced policy; the validator does not enforce it. The announcement gives no specific finding behind the change.</p>
+    </section>
+
     <section class="panel exhibit" id="certificate-issuance" aria-labelledby="issuance-heading">
       <h2 id="issuance-heading">Certificate issuance: where trust can fail</h2>
       <p>An X.509 TLS server certificate binds a hostname to a public key through a CA&rsquo;s digital signature. The client checks the hostname, certificate chain, validity, and applicable trust policy; the server also proves possession of the matching private key during the handshake. Authentication depends on the issuer having authorized the <em>right</em> party to use that hostname.</p>
@@ -717,6 +732,7 @@ function exhibitsMarkup(state: AppState): string {
         <span class="arrow" aria-hidden="true">&rarr;</span>
         <button type="button" class="cert-chip ${state.selectedNode === 'leaf' ? 'active' : ''} ${compromiseSet.has(state.chain.leaf.cert.subject) ? 'compromised' : ''}" data-select="leaf" aria-pressed="${state.selectedNode === 'leaf'}" aria-label="Leaf certificate${compromiseSet.has(state.chain.leaf.cert.subject) ? ', compromised' : ''}">Leaf</button>
       </div>
+      <p class="incident-note"><strong>CA-key policy labels:</strong> Root CA — P-256 CA key; Intermediate — P-256 CA key; Leaf — P-256 end-entity key. The CA links are the relevant ones for <a href="#chrome-ca-policy">Chrome’s announced rule</a>; this synthetic chain is not a public Chrome Root Store chain.</p>
       <div class="cert-inspector" role="region" aria-label="Certificate details for ${state.selectedNode}" aria-live="polite">
         <dl class="cert-fields">
           <dt>Subject</dt><dd>${selected.subject}</dd>
@@ -873,6 +889,14 @@ function exhibitsMarkup(state: AppState): string {
       <p class="teach"><strong>Why say this out loud:</strong> a demo that showed <code>JSON.stringify</code> output under a badge reading &ldquo;X.509 &middot; RFC 5280&rdquo; would teach a learner that they had seen a certificate. They have not &mdash; they have seen what a certificate <em>means</em>. Real X.509 is an ASN.1/DER structure, and a large share of the CVEs in this area live in the gap between the two: in how bytes are parsed, not in how signatures are checked. That gap is exactly what this lab omits.</p>
     </section>
 
+    <section class="panel exhibit" aria-labelledby="further-reading-heading">
+      <h2 id="further-reading-heading">Further reading</h2>
+      <ul>
+        <li><a href="https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md">Curve status · Dec 2026</a> — shared dated policy, advisory and reporting sources.</li>
+        <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Chrome’s HTTPS announcement</a> and <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o">Root Program clarification</a> — CA-key scope, replacement chains and the leaf/private-PKI exceptions.</li>
+      </ul>
+    </section>
+
     <footer class="panel footer-note" role="contentinfo">
       <p>Related demos:
         <a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/">crypto-lab-merkle-vault</a> &middot;
@@ -908,6 +932,13 @@ async function resetLab(state: AppState): Promise<void> {
 }
 
 function bindEvents(state: AppState): void {
+  document.querySelector<HTMLButtonElement>('#dismiss-curve-status')?.addEventListener('click', () => {
+    curveStatusDismissed = true;
+    const notice = document.querySelector<HTMLElement>('#curve-status-2026-12');
+    if (notice) notice.hidden = true;
+    document.querySelector<HTMLElement>('#chrome-ca-heading')?.focus({ preventScroll: true });
+  });
+
   document.querySelector<HTMLButtonElement>('#reset-lab')?.addEventListener('click', async () => {
     siblingDirty = false;
     siblingView = undefined;

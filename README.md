@@ -2,7 +2,34 @@
 
 ## What It Is
 
-This browser-native lab demonstrates Public Key Infrastructure (PKI) certificate chain trust using real WebCrypto ECDSA P-256 signatures. A Root CA signs an Intermediate CA certificate, which in turn signs a Leaf certificate; every signature is verified in-browser using `crypto.subtle`. The demo also covers Certificate Transparency (CT) — an append-only Merkle log where certificates are submitted and inclusion proofs are generated and verified using SHA-256. The security model is hierarchical trust: all authenticity flows from one trusted root anchor, and any forged or revoked link invalidates all descendants.
+This browser-native lab demonstrates Public Key Infrastructure (PKI) certificate chain trust using real WebCrypto ECDSA P-256 signatures. A Root CA signs an Intermediate CA certificate, which in turn signs a Leaf certificate; every signature is verified in-browser using `crypto.subtle`. The demo also covers Certificate Transparency (CT) — an append-only Merkle log where certificates are submitted and inclusion proofs are generated and verified using SHA-256. Authentication depends on the CA signatures and the client’s trust policy; a successful signature check alone cannot establish that issuance was legitimate.
+
+## Curve status · Dec 2026
+
+Reviewed **12 December 2026**. These entries record policy and advisory status. They do not disclose an attack.
+
+### OFFICIAL ACTION
+
+- **NSA · 2 December:** National Security Systems must accelerate their move to post-quantum cryptography. The advisory's inventory step flags elliptic curves other than **P-384 and P-521** for ECDH or ECDSA, and separately flags EdDSA and pairing-based cryptography. Those two exceptions apply to that inventory wording; they are not post-quantum protection. **RSA-3072 or P-384** are named as interim classical roots. [NSA press release][nsa] · [advisory, §§1–3][nsa-pdf]
+- **Chrome · 3 December, clarified 11 December:** From **15 March 2027**, Chrome intends to reject chains to a **Chrome Root Store** root if **any CA key**, including an intermediate, uses **ECDSA P-256 (secp256r1)**. Affected sites will show a full-page certificate warning. Replacement chains must have no P-256 CA key; CNSA 1.0 compliance is preferred. **Leaf P-256 keys are encouraged to migrate but are not blocked by this rule. Locally trusted private PKIs are excluded.** Chrome recommends hybrid **X25519MLKEM768** and plans Merkle Tree Certificate support in early 2027. It identifies no specific finding behind this policy. [Chrome announcement][chrome] · [Root Program scope][chrome-scope]
+- **Ethereum Foundation · 6 December:** “BN254 should now be treated as insecure, including against classical, non-quantum attackers.” The warning publishes no attack, cost, or security level. It states that Ethereum L1 and ordinary wallets are unaffected. [EF warning][ef]
+
+### REPORTED
+
+The **New York Times** reported on 7 December that an unnamed source described a weakness in a weaker form of elliptic-curve cryptography. The curve was not named. Neither AI lab has confirmed that detail. [Original report][nyt] · [NYT reporting republished by the Inquirer, 8 December][nyt-copy]
+
+### NOT NAMED
+
+**Anthropic and OpenAI's 5 December joint statement** says tests of unreleased models found weaknesses in some internet cryptography. It names no affected curve or algorithm. **secp256k1 and BLS12-381 are not named as affected curves in that statement or the EF warning.** “Not named” is not a security guarantee. [Joint statement][joint]
+
+[nsa]: https://www.nsa.gov/Press-Room/Press-Releases-Statements/Press-Release-View/Article/4662430/nsa-advises-immediate-transition-to-post-quantum-cryptography-to-protect-nation/
+[nsa-pdf]: https://media.defense.gov/2026/Dec/01/2004039413/-1/-1/0/CSA_Immediate_Actions_Push_Toward_PQC.PDF
+[chrome]: https://blog.google/security/keeping-https-connections-safe-in-chrome/
+[chrome-scope]: https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o
+[ef]: https://blog.ethereum.org/2026/12/06/bn254-security-warning
+[nyt]: https://www.nytimes.com/2026/12/07/us/politics/nsa-encryption-ai.html
+[nyt-copy]: https://www.inquirer.com/news/nation-world/ai-national-security-break-encryption-elliptic-curve-cryptography-anthropic-openai-china-20261208.html
+[joint]: https://www.anthropic.com/news/joint-statement-cryptography
 
 ## When to Use It
 
@@ -65,6 +92,21 @@ Sources:
 - **ACME protocol** — [RFC 8555 §§7.4.2 and 9.1](https://www.rfc-editor.org/rfc/rfc8555.html#section-7.4.2) automates issuance and delivery of a certificate chain. The root, intermediate and leaf shown here are one example topology.
 - **Mozilla NSS / Firefox** — maintains an independent root CA trust store (distinct from the OS store), demonstrating exactly the trust-store divergence shown in Exhibit 3.
 
+## Chrome CA-key policy — reviewed 12 December 2026
+
+**OFFICIAL ACTION:** from **15 March 2027**, Chrome intends to reject chains to a Chrome Root Store root if any CA key uses ECDSA P-256. The check includes roots, intermediates and cross-certificates. Leaf P-256 keys are encouraged to migrate but are not blocked by this rule. Locally trusted private PKIs are excluded. Affected sites show a full-page certificate warning. See the [announcement][chrome] and [Root Program clarification][chrome-scope].
+
+This lab’s **Root CA and Intermediate CA both use P-256**. Either would trip the rule in an equivalent public Chrome Root Store chain. Its **P-256 Leaf key** would not trip the CA-key rule by itself. A replacement example is a P-384 root signing a P-384 intermediate that signs the leaf: no CA key in that example uses P-256. All other certificate requirements still apply, and Chrome prefers CNSA 1.0 replacement chains. The existing teaching chain stays unchanged.
+
+The Browser, OS and Application trust stores in this lab are synthetic. Its ACCEPTED result describes the lab’s selected checks, not Chrome’s trust decision. The static policy panel does not add a Chrome policy check to the validator. A forged signature from an unconstrained, still-trusted CA could authorize certificates for arbitrary site names, subject to the client’s other checks; a leaf key represents one certificate holder. This explains the reach of a CA-key policy without identifying an undisclosed attack.
+
+WebCrypto support and signature size do not establish browser acceptance. The P-256 size profile is a measured teaching example, not a claim of a universal WebPKI baseline. The December announcements do not publish a P-256 attack.
+
+## Further reading
+
+- [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — the shared dated notice and its source record.
+- [Chrome’s HTTPS announcement][chrome] and [Root Program scope][chrome-scope] — CA-key policy, replacement chains and exceptions.
+
 ## How to Run Locally
 
 ```bash
@@ -111,4 +153,4 @@ Failed requests retain their nonzero exit status.
 
 Sebastian Paul, Yulia Kuzovkova, Norman Lahr and Ruben Niederhagen, *Mixed Certificate Chains for the Transition to Post-Quantum Authentication in TLS 1.3* (2021), https://eprint.iacr.org/2021/1447: the PQ size comparison is conceptual. Robust dual-signature authentication requires AND verification with message/identity/key binding; OR acceptance fails through a broken component. Mixed certificate chains are a different migration mechanism. Source: https://eprint.iacr.org/2021/1447 (pp. 1–4).
 
-**Standards reviewed 15 November 2026:** RFC 8446 (TLS 1.3) was obsoleted by RFC 9846 in July 2026. The Certificate Verify citation above now points to [RFC 9846 §4.5.2](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.2), which carries the same proof-of-possession text that RFC 8446 held in §4.4.3. Source: https://www.rfc-editor.org/info/rfc8446. The Let's Encrypt usage note was rewritten against Let's Encrypt's certificates, integration-guide and CT-logs pages, the Chrome and Apple CT policies, and CA/Browser Forum TLS BR 2.3.1 (4 October 2026): its CA keys are RSA 4096 / ECDSA P-384 (roots) and ECDSA P-384 / RSA 2048 (intermediates), not P-256, and the two-SCT minimum is browser policy rather than a Baseline Requirement.
+**Standards reviewed 12 December 2026:** Chrome’s December announcement and Root Program clarification were checked for CA-key scope; the new policy panel is separate from the synthetic validator. RFC 8446 (TLS 1.3) was obsoleted by RFC 9846 in July 2026. The Certificate Verify citation above now points to [RFC 9846 §4.5.2](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.2), which carries the same proof-of-possession text that RFC 8446 held in §4.4.3. Source: https://www.rfc-editor.org/info/rfc8446. The Let's Encrypt usage note was rewritten against Let's Encrypt's certificates, integration-guide and CT-logs pages, the Chrome and Apple CT policies, and CA/Browser Forum TLS BR 2.3.1 (4 October 2026): its CA keys are RSA 4096 / ECDSA P-384 (roots) and ECDSA P-384 / RSA 2048 (intermediates), not P-256, and the two-SCT minimum is browser policy rather than a Baseline Requirement.
