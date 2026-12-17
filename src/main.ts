@@ -719,6 +719,15 @@ function exhibitsMarkup(state: AppState): string {
         <p>Google reported hijacks of the <code>.gh</code>, <code>.sl</code>, and <code>.as</code> registries: attackers changed authoritative DNS records and obtained unauthorized certificates for some Google and other organizations&rsquo; domains. Google said its systems were not compromised and it had no reason to believe the issuing CAs had acted improperly. This illustrates a failure of the domain-control evidence used for issuance.</p>
         <p>Read <a href="https://arstechnica.com/security/2026/10/hackers-obtain-counterfeit-tls-certificates-for-google-and-other-large-services/" target="_blank" rel="noopener noreferrer">Dan Goodin&rsquo;s Ars Technica report</a> and <a href="https://blog.google/security/chromes-response-to-recent-cctld-registry-hijacks/" target="_blank" rel="noopener noreferrer">Google&rsquo;s incident response</a>.</p>
       </article>
+      <article class="teach" aria-labelledby="acme-account-heading">
+        <h3 id="acme-account-heading">One domain, two ACME accounts</h3>
+        <p>Ordinary <code>dns-01</code> uses <code>_acme-challenge.example.org</code> for both accounts. The <a href="https://datatracker.ietf.org/doc/html/draft-ietf-acme-dns-account-label-06#section-3.2">DNS account label draft (&sect;3.2)</a> gives each account a different DNS name with <code>dns-account-01</code>:</p>
+        <ul>
+          <li>Account 1: <code>_ujmmovf2vn55tgye.<wbr>_acme-challenge.<wbr>example.org</code></li>
+          <li>Account 2: <code>_irn4jvgahsogihvs.<wbr>_acme-challenge.<wbr>example.org</code></li>
+        </ul>
+        <p>Each name can be delegated separately. This verifies DNS control before issuance; it does not change certificate path validation or defend against a compromised registrar or registry. The IESG approved draft-06 on <time datetime="2026-12-03">3 December 2026</time> for publication as a Proposed Standard. It was still in the RFC Editor queue on 17 December.</p>
+      </article>
       <p><strong>Connect it to the lab:</strong> compare <a href="#exhibit-2">signature validation and revocation</a> with the separate <a href="#sibling-lab">stolen-CA-key impersonation experiment</a>. Then explore <a href="#exhibit-5">Certificate Transparency</a>: logging makes issuance visible for monitoring; it does not establish that issuance was authorized. Detection must lead to a response, such as revocation or client-side blocking. This case study supplies real-world context; the lab does not simulate the registry hijack or a TLS handshake.</p>
     </section>
 
