@@ -205,7 +205,7 @@ function pqProfiles(state: AppState): PqProfile[] {
       sigBytes: mldsaSig,
       keyBytes: mldsaKey,
       measured: false,
-      note: 'Quantum computers already exist. Q-Day would require one powerful and reliable enough to forge deployed RSA or elliptic-curve signatures. ML-DSA aims to resist that threat. ~38× larger signatures inflate every handshake and certificate — the cost of post-quantum security.',
+      note: 'Quantum computers exist today. Fault tolerance controls errors. Q-Day for signatures would mean a quantum computer could forge signatures under real public keys in a practical time. ML-DSA aims to resist that threat. ~38× larger signatures inflate every handshake and certificate — the cost of post-quantum security.',
     },
     {
       mode: 'hybrid',
