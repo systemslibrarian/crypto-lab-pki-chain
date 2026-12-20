@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
 
 /**
@@ -87,6 +88,50 @@ test('keyboard focus stays on the revocation policy after validation updates', a
   await expect(verdict).toContainText('ACCEPTED under fail-open policy');
   await expect(policy).toHaveValue('allow-unknown');
   await expect(policy).toBeFocused();
+});
+
+test('keyboard focus stays on OCSP evidence through current and stale verdicts', async ({ page }) => {
+  await open(page);
+  await page.getByRole('combobox', { name: 'Revocation policy' }).press('End');
+  const evidence = page.getByRole('combobox', { name: 'OCSP evidence' });
+  const verdict = page.locator('#exhibit-2 .status');
+  await expect(verdict).toContainText('Overall: FAIL');
+
+  await evidence.press('ArrowDown');
+  await expect(verdict).toContainText('ACCEPTED under strict policy');
+  await expect(evidence).toHaveValue('current-good');
+  await expect(evidence).toBeFocused();
+
+  await page.keyboard.press('ArrowDown');
+  await expect(verdict).toContainText('Overall: FAIL');
+  await expect(page.locator('.step-list li[data-evidence="stale"]')).toContainText('Leaf=stale');
+  await expect(evidence).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('combobox', { name: 'Revocation policy' })).toBeFocused();
+
+  const results = await new AxeBuilder({ page })
+    .include('.revocation-fieldset')
+    .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'])
+    .analyze();
+  expect(results.violations).toEqual([]);
+});
+
+test('keyboard focus stays on the simulated CRL and OCSP revocation checkboxes', async ({ page }) => {
+  await open(page);
+  const verdict = page.locator('#exhibit-2 .status');
+
+  for (const name of ['Simulate CRL revocation', 'Simulate OCSP revoked']) {
+    const checkbox = page.getByRole('checkbox', { name });
+    await checkbox.press('Space');
+    await expect(verdict).toContainText('Overall: FAIL');
+    await expect(checkbox).toBeChecked();
+    await expect(checkbox).toBeFocused();
+
+    await page.keyboard.press('Space');
+    await expect(verdict).toContainText('ACCEPTED under fail-open policy');
+    await expect(checkbox).not.toBeChecked();
+    await expect(checkbox).toBeFocused();
+  }
 });
 
 test('the normal chain visibly checks intermediate dates along with root and leaf', async ({ page }) => {

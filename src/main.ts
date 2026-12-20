@@ -987,33 +987,34 @@ function bindEvents(state: AppState): void {
     });
   });
 
+  async function updateRevocation(): Promise<void> {
+    await recomputeValidation(state);
+    const focused = document.querySelector<HTMLElement>('.revocation-fieldset :focus');
+    render(state);
+    if (focused?.id) document.getElementById(focused.id)?.focus({ preventScroll: true });
+  }
+
   document.querySelector<HTMLInputElement>('#toggle-crl')?.addEventListener('change', async (event) => {
     const input = event.target as HTMLInputElement;
     state.revokeViaCrl = input.checked;
-    await recomputeValidation(state);
-    render(state);
+    await updateRevocation();
   });
 
   document.querySelector<HTMLInputElement>('#toggle-ocsp')?.addEventListener('change', async (event) => {
     const input = event.target as HTMLInputElement;
     state.revokeViaOcsp = input.checked;
-    await recomputeValidation(state);
-    render(state);
+    await updateRevocation();
   });
 
   document.querySelector<HTMLSelectElement>('#ocsp-scenario')?.addEventListener('change', async (event) => {
     state.ocspScenario = (event.target as HTMLSelectElement).value as OcspScenario;
-    await recomputeValidation(state);
-    render(state);
+    await updateRevocation();
   });
 
   document.querySelector<HTMLSelectElement>('#revocation-policy')?.addEventListener('change', async (event) => {
     const policy = event.currentTarget as HTMLSelectElement;
     state.revocationPolicy = policy.value as RevocationPolicy;
-    await recomputeValidation(state);
-    const hadFocus = document.activeElement === policy;
-    render(state);
-    if (hadFocus) document.querySelector<HTMLSelectElement>('#revocation-policy')?.focus({ preventScroll: true });
+    await updateRevocation();
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-context]').forEach((button) => {
