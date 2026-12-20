@@ -1008,9 +1008,12 @@ function bindEvents(state: AppState): void {
   });
 
   document.querySelector<HTMLSelectElement>('#revocation-policy')?.addEventListener('change', async (event) => {
-    state.revocationPolicy = (event.target as HTMLSelectElement).value as RevocationPolicy;
+    const policy = event.currentTarget as HTMLSelectElement;
+    state.revocationPolicy = policy.value as RevocationPolicy;
     await recomputeValidation(state);
+    const hadFocus = document.activeElement === policy;
     render(state);
+    if (hadFocus) document.querySelector<HTMLSelectElement>('#revocation-policy')?.focus({ preventScroll: true });
   });
 
   document.querySelectorAll<HTMLButtonElement>('[data-context]').forEach((button) => {

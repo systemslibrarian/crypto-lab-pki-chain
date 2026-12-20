@@ -72,6 +72,23 @@ test('keyboard keeps its place after certificate selection and validation', asyn
   await expect(page.locator('[data-tamper="root"]')).toBeFocused();
 });
 
+test('keyboard focus stays on the revocation policy after validation updates', async ({ page }) => {
+  await open(page);
+  const policy = page.getByRole('combobox', { name: 'Revocation policy' });
+  const verdict = page.locator('#exhibit-2 .status');
+
+  await expect(policy).toHaveValue('allow-unknown');
+  await policy.press('End');
+  await expect(verdict).toContainText('Overall: FAIL');
+  await expect(policy).toHaveValue('require-current-good');
+  await expect(policy).toBeFocused();
+
+  await page.keyboard.press('Home');
+  await expect(verdict).toContainText('ACCEPTED under fail-open policy');
+  await expect(policy).toHaveValue('allow-unknown');
+  await expect(policy).toBeFocused();
+});
+
 test('the normal chain visibly checks intermediate dates along with root and leaf', async ({ page }) => {
   await open(page);
   const rendered = await steps(page);
