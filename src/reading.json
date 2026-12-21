@@ -22,5 +22,21 @@
     "checkedUtc": "2026-12-21",
     "label": "Certificate Transparency version 1",
     "note": "The original CT protocol specification cited by the transparency exhibit."
+  },
+  {
+    "label": "Online certificate status",
+    "citation": "S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. RFC 6960, RFC Editor, 2013.",
+    "doi": "10.17487/RFC6960",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "note": "Defines OCSP response status, freshness and authorized responders. The lab uses directly issuer-signed JSON teaching responses, not the RFC’s DER wire format."
+  },
+  {
+    "label": "Automated certificate issuance",
+    "citation": "R. Barnes, J. Hoffman-Andrews, D. McCarney, J. Kasten. Automatic Certificate Management Environment (ACME). RFC 8555, RFC Editor, 2019.",
+    "doi": "10.17487/RFC8555",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "note": "The issuance and certificate-chain delivery protocol discussed under Real-World Usage. The lab does not run an ACME client or server."
   }
 ]

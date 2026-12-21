@@ -163,6 +163,8 @@ Sebastian Paul, Yulia Kuzovkova, Norman Lahr and Ruben Niederhagen, *Mixed Certi
 - **X.509 certificate profile.** D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. [doi:10.17487/RFC5280](https://doi.org/10.17487/RFC5280). The certificate and validation profile behind the trust-chain model.
 - **Service identity.** P. Saint-Andre, R. Salz. Service Identity in TLS. RFC 9525, 2023. [doi:10.17487/RFC9525](https://doi.org/10.17487/RFC9525). The identity-matching rules used with TLS certificates.
 - **Certificate Transparency version 1.** B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. [doi:10.17487/RFC6962](https://doi.org/10.17487/RFC6962). The original CT protocol specification cited by the transparency exhibit.
+- **Online certificate status.** S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. RFC 6960, RFC Editor, 2013. [doi:10.17487/RFC6960](https://doi.org/10.17487/RFC6960). Defines OCSP response status, freshness and authorized responders. The lab uses directly issuer-signed JSON teaching responses, not the RFC’s DER wire format.
+- **Automated certificate issuance.** R. Barnes, J. Hoffman-Andrews, D. McCarney, J. Kasten. Automatic Certificate Management Environment (ACME). RFC 8555, RFC Editor, 2019. [doi:10.17487/RFC8555](https://doi.org/10.17487/RFC8555). The issuance and certificate-chain delivery protocol discussed under Real-World Usage. The lab does not run an ACME client or server.
 
 <!-- END GENERATED FURTHER READING -->
 
