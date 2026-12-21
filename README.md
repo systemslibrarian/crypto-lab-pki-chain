@@ -155,3 +155,15 @@ Failed requests retain their nonzero exit status.
 Sebastian Paul, Yulia Kuzovkova, Norman Lahr and Ruben Niederhagen, *Mixed Certificate Chains for the Transition to Post-Quantum Authentication in TLS 1.3* (2021), https://eprint.iacr.org/2021/1447: the PQ size comparison is conceptual. Robust dual-signature authentication requires AND verification with message/identity/key binding; OR acceptance fails through a broken component. Mixed certificate chains are a different migration mechanism. Source: https://eprint.iacr.org/2021/1447 (pp. 1–4).
 
 **Standards reviewed 12 December 2026:** Chrome’s December announcement and Root Program clarification were checked for CA-key scope; the new policy panel is separate from the synthetic validator. RFC 8446 (TLS 1.3) was obsoleted by RFC 9846 in July 2026. The Certificate Verify citation above now points to [RFC 9846 §4.5.2](https://www.rfc-editor.org/rfc/rfc9846.html#section-4.5.2), which carries the same proof-of-possession text that RFC 8446 held in §4.4.3. Source: https://www.rfc-editor.org/info/rfc8446. The Let's Encrypt usage note was rewritten against Let's Encrypt's certificates, integration-guide and CT-logs pages, the Chrome and Apple CT policies, and CA/Browser Forum TLS BR 2.3.1 (4 October 2026): its CA keys are RSA 4096 / ECDSA P-384 (roots) and ECDSA P-384 / RSA 2048 (intermediates), not P-256, and the two-SCT minimum is browser policy rather than a Baseline Requirement.
+
+## Further reading
+
+<!-- BEGIN GENERATED FURTHER READING -->
+
+- **X.509 certificate profile.** D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. [doi:10.17487/RFC5280](https://doi.org/10.17487/RFC5280). The certificate and validation profile behind the trust-chain model.
+- **Service identity.** P. Saint-Andre, R. Salz. Service Identity in TLS. RFC 9525, 2023. [doi:10.17487/RFC9525](https://doi.org/10.17487/RFC9525). The identity-matching rules used with TLS certificates.
+- **Certificate Transparency version 1.** B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. [doi:10.17487/RFC6962](https://doi.org/10.17487/RFC6962). The original CT protocol specification cited by the transparency exhibit.
+
+<!-- END GENERATED FURTHER READING -->
+
+The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.

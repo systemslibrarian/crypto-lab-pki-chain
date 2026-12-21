@@ -1,0 +1,26 @@
+[
+  {
+    "label": "X.509 certificate profile",
+    "citation": "D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008.",
+    "doi": "10.17487/RFC5280",
+    "catalogId": "CL21396",
+    "checkedUtc": "2026-12-21",
+    "note": "The certificate and validation profile behind the trust-chain model."
+  },
+  {
+    "citation": "P. Saint-Andre, R. Salz. Service Identity in TLS. RFC 9525, 2023.",
+    "doi": "10.17487/RFC9525",
+    "catalogId": null,
+    "checkedUtc": "2026-12-21",
+    "label": "Service identity",
+    "note": "The identity-matching rules used with TLS certificates."
+  },
+  {
+    "citation": "B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013.",
+    "doi": "10.17487/RFC6962",
+    "catalogId": "CL30825",
+    "checkedUtc": "2026-12-21",
+    "label": "Certificate Transparency version 1",
+    "note": "The original CT protocol specification cited by the transparency exhibit."
+  }
+]

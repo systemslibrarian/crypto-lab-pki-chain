@@ -5,13 +5,15 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc --noEmit && vite build",
+    "build": "npm run reading:check && tsc --noEmit && vite build",
     "preview": "vite preview",
     "typecheck": "tsc --noEmit",
     "test": "vitest run && node --test tests/publish-request.test.mjs",
     "test:watch": "vitest",
     "test:a11y": "playwright test",
-    "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-pki-chain --ref main"
+    "deploy": "gh workflow run pages.yml --repo systemslibrarian/crypto-lab-pki-chain --ref main",
+    "reading:write": "node scripts/reading-sync.mjs write",
+    "reading:check": "node scripts/reading-sync.mjs check"
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.1",
