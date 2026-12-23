@@ -77,6 +77,37 @@ if (!app) {
 // Dismissal lasts for this page view, including interactive re-renders.
 let curveStatusDismissed = false;
 
+/** The exhibit strip under the hero: each exhibit's id and its own short title, in page order. */
+const EXHIBITS: ReadonlyArray<readonly [string, string]> = [
+  ['exhibit-1', 'The Chain'],
+  ['exhibit-2', 'Chain Validation'],
+  ['exhibit-3', 'Trust Stores'],
+  ['exhibit-4', 'CA Compromise'],
+  ['exhibit-5', 'Certificate Transparency'],
+  ['exhibit-6', 'PQ Migration'],
+];
+
+/**
+ * The strip is a jump menu: each link scrolls to its exhibit, whose
+ * scroll-margin-top clears the sticky top bar. The link of the exhibit being
+ * read carries aria-current="true", which the strip underlines in the accent.
+ * Every render rebuilds the strip, so the links are looked up each time.
+ */
+function markExhibitStrip(): void {
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('.exhibit-strip-item'));
+  let current = 0;
+  EXHIBITS.forEach(([id], i) => {
+    const target = document.getElementById(id);
+    if (target && target.getBoundingClientRect().top <= 120) current = i;
+  });
+  links.forEach((link, i) => {
+    if (i === current) link.setAttribute('aria-current', 'true');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('scroll', markExhibitStrip, { passive: true });
+window.addEventListener('resize', markExhibitStrip);
+
 const TAMPER_MARK = ' [tampered]';
 
 function shortHex(value: string, count = 12): string {
@@ -684,7 +715,7 @@ function exhibitsMarkup(state: AppState): string {
     state.tamperedNodes.has(node) ? `Repair ${name}` : `Tamper ${name}`;
 
   return `
-    <header class="cl-hero panel">
+    <header class="cl-hero">
       <div class="hero-actions">
         <button id="reset-lab" class="btn ghost" type="button" aria-label="Reset lab: all scenarios back to defaults"${labIsPristine(state) ? ' disabled' : ''}>Reset lab</button>
       </div>
@@ -698,6 +729,12 @@ function exhibitsMarkup(state: AppState): string {
         <p class="cl-hero-why-text">Publicly trusted HTTPS depends on correct certificate issuance as well as strong cryptography. A stolen CA key or hijacked domain-validation path can put a valid certificate in an attacker&rsquo;s hands. <a href="#certificate-issuance">See the real-world example</a>, then explore validation, revocation, and Certificate Transparency below.</p>
       </aside>
     </header>
+
+    <nav class="exhibit-strip" aria-label="Exhibits">
+      <ol role="list">
+${EXHIBITS.map(([id, title], i) => `        <li><a class="exhibit-strip-item" href="#${id}"><span class="exhibit-strip-num" aria-hidden="true">${String(i + 1).padStart(2, '0')}</span> ${title}</a></li>`).join('\n')}
+      </ol>
+    </nav>
 
     ${curveStatusMarkup(curveStatusDismissed)}
 
@@ -897,16 +934,6 @@ function exhibitsMarkup(state: AppState): string {
       </div>
       <p class="teach"><strong>Why say this out loud:</strong> a demo that showed <code>JSON.stringify</code> output under a badge reading &ldquo;X.509 &middot; RFC 5280&rdquo; would teach a learner that they had seen a certificate. They have not &mdash; they have seen what a certificate <em>means</em>. Real X.509 is an ASN.1/DER structure, and a large share of the CVEs in this area live in the gap between the two: in how bytes are parsed, not in how signatures are checked. That gap is exactly what this lab omits.</p>
     </section>
-
-    <footer class="panel footer-note" role="contentinfo">
-      <p>Related demos:
-        <a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/">crypto-lab-merkle-vault</a> &middot;
-        <a href="https://systemslibrarian.github.io/crypto-lab-web-of-trust/">crypto-lab-web-of-trust</a> &middot;
-        <a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/">crypto-lab-dilithium-seal</a> &middot;
-        <a href="https://systemslibrarian.github.io/crypto-lab-pq-rotation/">crypto-lab-pq-rotation</a> &middot;
-        <a href="https://systemslibrarian.github.io/crypto-lab-kerberos/">crypto-lab-kerberos</a></p>
-      <p>So whether you eat or drink or whatever you do, do it all for the glory of God. &mdash; 1 Corinthians 10:31</p>
-    </footer>
   `;
 }
 
@@ -1111,6 +1138,7 @@ function render(state: AppState): void {
     if (reset) reset.disabled = false;
   });
   app!.querySelector('#sibling-mount')?.replaceWith(siblingView);
+  markExhibitStrip();
 }
 
 async function init(): Promise<void> {

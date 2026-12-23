@@ -124,13 +124,6 @@ A cryptography lab should prove its own crypto, so the math is covered by an exe
 - **RFC 6962 Merkle proofs** — inclusion and consistency proofs verify for every leaf and every `old < new` size up to eight, stay `O(log n)` in size, and are rejected when any root or proof node is corrupted.
 - **Drawable tree fidelity** — the tree rendered in Exhibit 5 recomputes to the same root as the log, and the sibling hashes it highlights on the audit path are exactly the RFC 6962 proof hashes — so the visualization can never light up a fabricated path.
 
----
-
-*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
-
-*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*
-
-
 ## Publishing requests
 
 `npm run deploy` requests the existing `pages.yml` workflow at `main`.
@@ -177,3 +170,9 @@ The page and this list share `src/reading.json`. Run `npm run reading:write` in 
 - [Kerberos v5](https://systemslibrarian.github.io/crypto-lab-kerberos/)
 
 <!-- END GENERATED RELATED DEMOS -->
+
+---
+
+*Part of the [Crypto Lab](https://crypto-lab.systemslibrarian.dev/) suite.*
+
+*"So whether you eat or drink or whatever you do, do it all for the glory of God." — 1 Corinthians 10:31*

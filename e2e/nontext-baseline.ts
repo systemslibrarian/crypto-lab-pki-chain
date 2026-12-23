@@ -22,7 +22,6 @@ export const NONTEXT_BASELINE: Record<
   "control-boundary|button#ct-misissue.btn.danger": { ratio: 1.91, required: 3.0, unverified: false },
   "control-boundary|button#ct-proof.btn.ghost": { ratio: 1.94, required: 3.0, unverified: false },
   "control-boundary|button#ct-submit.btn": { ratio: 1.96, required: 3.0, unverified: false },
-  "control-boundary|button#reset-lab.btn.ghost": { ratio: 1.84, required: 3.0, unverified: false },
   "control-boundary|button#run-validation.btn": { ratio: 1.97, required: 3.0, unverified: false },
   "control-boundary|button.btn.ghost": { ratio: 1.92, required: 3.0, unverified: false },
   "control-boundary|button.cert-chip": { ratio: 1.9, required: 3.0, unverified: false },
