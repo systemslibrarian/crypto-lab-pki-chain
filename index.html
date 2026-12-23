@@ -139,17 +139,37 @@
 
 <section id="further-reading" aria-labelledby="further-reading-title">
     <h2 id="further-reading-title">Further reading</h2>
-    <p>Specifications and original publications for the constructions and implementation interfaces used in this lab.</p>
+    <p>The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.</p>
     <ul role="list">
-      <li role="listitem"><strong>X.509 certificate profile.</strong> D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. <a href="https://doi.org/10.17487/RFC5280" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5280</a>. The certificate and validation profile behind the trust-chain model.</li>
-      <li role="listitem"><strong>Service identity.</strong> P. Saint-Andre, R. Salz. Service Identity in TLS. RFC 9525, 2023. <a href="https://doi.org/10.17487/RFC9525" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC9525</a>. The identity-matching rules used with TLS certificates.</li>
-      <li role="listitem"><strong>Certificate Transparency version 1.</strong> B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. <a href="https://doi.org/10.17487/RFC6962" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC6962</a>. The original CT protocol specification cited by the transparency exhibit.</li>
-      <li role="listitem"><strong>Online certificate status.</strong> S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. RFC 6960, RFC Editor, 2013. <a href="https://doi.org/10.17487/RFC6960" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC6960</a>. Defines OCSP response status, freshness and authorized responders. The lab uses directly issuer-signed JSON teaching responses, not the RFC’s DER wire format.</li>
-      <li role="listitem"><strong>Automated certificate issuance.</strong> R. Barnes, J. Hoffman-Andrews, D. McCarney, J. Kasten. Automatic Certificate Management Environment (ACME). RFC 8555, RFC Editor, 2019. <a href="https://doi.org/10.17487/RFC8555" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8555</a>. The issuance and certificate-chain delivery protocol discussed under Real-World Usage. The lab does not run an ACME client or server.</li>
+      <li><strong>X.509 certificate profile.</strong> D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. <a href="https://doi.org/10.17487/RFC5280" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC5280</a>. The certificate and validation profile behind the trust-chain model.</li>
+      <li><strong>Service identity.</strong> P. Saint-Andre, R. Salz. Service Identity in TLS. RFC 9525, 2023. <a href="https://doi.org/10.17487/RFC9525" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC9525</a>. The identity-matching rules used with TLS certificates.</li>
+      <li><strong>Attacks on certificate validation code.</strong> C. Brubaker, S. Jana, B. Ray, S. Khurshid, V. Shmatikov. Using Frankencerts for Automated Adversarial Testing of Certificate Validation in SSL/TLS Implementations. IEEE Symposium on Security and Privacy, 2014. <a href="https://doi.org/10.1109/sp.2014.15" target="_blank" rel="noopener noreferrer">doi:10.1109/sp.2014.15</a>. Differential testing with randomly mutated certificates found 208 discrepancies between TLS libraries, including validators that let any server with a version 1 certificate act as a rogue certificate authority for any domain. These are the basicConstraints and other extension checks that the Scope section says this lab’s JSON certificates leave out.</li>
+      <li><strong>Certificate Transparency version 1.</strong> B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. <a href="https://doi.org/10.17487/RFC6962" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC6962</a>. The original CT protocol specification cited by the transparency exhibit.</li>
+      <li><strong>Online certificate status.</strong> S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. RFC 6960, RFC Editor, 2013. <a href="https://doi.org/10.17487/RFC6960" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC6960</a>. Defines OCSP response status, freshness and authorized responders. The lab uses directly issuer-signed JSON teaching responses, not the RFC’s DER wire format.</li>
+      <li><strong>Revocation checking in browsers.</strong> J. Larisch, D. Choffnes, D. Levin, B. M. Maggs, A. Mislove, C. Wilson. CRLite: A Scalable System for Pushing All TLS Revocations to All Browsers. IEEE Symposium on Security and Privacy, 2017. <a href="https://doi.org/10.1109/sp.2017.17" target="_blank" rel="noopener noreferrer">doi:10.1109/sp.2017.17</a>. Explains why no major browser fully checked revocation, since CRLs, OCSP and stapling were each incomplete, insecure, slow to update or not private, and pushes all revocations to clients so they can fail closed when status is unavailable: the fail-open and strict policies of Exhibit 2.</li>
+      <li><strong>Automated certificate issuance.</strong> R. Barnes, J. Hoffman-Andrews, D. McCarney, J. Kasten. Automatic Certificate Management Environment (ACME). RFC 8555, RFC Editor, 2019. <a href="https://doi.org/10.17487/RFC8555" target="_blank" rel="noopener noreferrer">doi:10.17487/RFC8555</a>. The issuance and certificate-chain delivery protocol discussed under Real-World Usage. The lab does not run an ACME client or server.</li>
+      <li><strong>Survey of the HTTPS certificate trust model.</strong> J. Clark, P. C. van Oorschot. SoK: SSL and HTTPS: Revisiting Past Challenges and Evaluating Certificate Trust Model Enhancements. IEEE Symposium on Security and Privacy, 2013. <a href="https://doi.org/10.1109/sp.2013.41" target="_blank" rel="noopener noreferrer">doi:10.1109/sp.2013.41</a>. Surveys and categorizes prominent security issues with HTTPS and its certificate trust model, and compares proposals for strengthening the certificate infrastructure: background for the trust-store and CA-compromise exhibits.</li>
+      <li><strong>Curve status · Dec 2026.</strong> Crypto Lab. Curve status · Dec 2026: shared dated notice and source links. Reviewed 12 December 2026. <a href="https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md" target="_blank" rel="noopener noreferrer">Dated notice and sources</a>. Shared dated policy, advisory and reporting sources behind the curve status notice on this page.</li>
+      <li><strong>Chrome’s HTTPS announcement.</strong> Google Chrome. Policy announcement on the Google blog, 3 December 2026. <a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/" target="_blank" rel="noopener noreferrer">Chrome announcement</a>. CA-key scope and replacement chains, the policy explained in the Chrome policy panel.</li>
+      <li><strong>Chrome Root Program clarification.</strong> Chrome Root Program. Clarification of the CA-key policy scope, CCADB public discussion list, 11 December 2026. <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o" target="_blank" rel="noopener noreferrer">Root Program scope</a>. The leaf-key and private-PKI exceptions to the CA-key rule.</li>
     </ul>
   </section>
 
 <!-- END GENERATED FURTHER READING -->
+    <!-- BEGIN GENERATED RELATED DEMOS -->
+
+<nav class="related-demos" aria-labelledby="related-demos-title">
+    <h2 id="related-demos-title">Related demos</h2>
+    <ul role="list">
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/">Merkle Vault</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-web-of-trust/">Web of Trust</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-dilithium-seal/">Dilithium Seal</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-pq-rotation/">PQ Rotation</a></li>
+      <li><a href="https://systemslibrarian.github.io/crypto-lab-kerberos/">Kerberos v5</a></li>
+    </ul>
+  </nav>
+
+<!-- END GENERATED RELATED DEMOS -->
 
 <script type="module" src="/src/main.ts"></script>
   </body>

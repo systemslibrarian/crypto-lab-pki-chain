@@ -16,6 +16,14 @@
     "note": "The identity-matching rules used with TLS certificates."
   },
   {
+    "label": "Attacks on certificate validation code",
+    "citation": "C. Brubaker, S. Jana, B. Ray, S. Khurshid, V. Shmatikov. Using Frankencerts for Automated Adversarial Testing of Certificate Validation in SSL/TLS Implementations. IEEE Symposium on Security and Privacy, 2014.",
+    "doi": "10.1109/sp.2014.15",
+    "catalogId": "CL18461",
+    "checkedUtc": "2026-12-23",
+    "note": "Differential testing with randomly mutated certificates found 208 discrepancies between TLS libraries, including validators that let any server with a version 1 certificate act as a rogue certificate authority for any domain. These are the basicConstraints and other extension checks that the Scope section says this lab’s JSON certificates leave out."
+  },
+  {
     "citation": "B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013.",
     "doi": "10.17487/RFC6962",
     "catalogId": "CL30825",
@@ -32,11 +40,60 @@
     "note": "Defines OCSP response status, freshness and authorized responders. The lab uses directly issuer-signed JSON teaching responses, not the RFC’s DER wire format."
   },
   {
+    "label": "Revocation checking in browsers",
+    "citation": "J. Larisch, D. Choffnes, D. Levin, B. M. Maggs, A. Mislove, C. Wilson. CRLite: A Scalable System for Pushing All TLS Revocations to All Browsers. IEEE Symposium on Security and Privacy, 2017.",
+    "doi": "10.1109/sp.2017.17",
+    "catalogId": "CL18431",
+    "checkedUtc": "2026-12-23",
+    "note": "Explains why no major browser fully checked revocation, since CRLs, OCSP and stapling were each incomplete, insecure, slow to update or not private, and pushes all revocations to clients so they can fail closed when status is unavailable: the fail-open and strict policies of Exhibit 2."
+  },
+  {
     "label": "Automated certificate issuance",
     "citation": "R. Barnes, J. Hoffman-Andrews, D. McCarney, J. Kasten. Automatic Certificate Management Environment (ACME). RFC 8555, RFC Editor, 2019.",
     "doi": "10.17487/RFC8555",
     "catalogId": null,
     "checkedUtc": "2026-12-21",
     "note": "The issuance and certificate-chain delivery protocol discussed under Real-World Usage. The lab does not run an ACME client or server."
+  },
+  {
+    "label": "Survey of the HTTPS certificate trust model",
+    "citation": "J. Clark, P. C. van Oorschot. SoK: SSL and HTTPS: Revisiting Past Challenges and Evaluating Certificate Trust Model Enhancements. IEEE Symposium on Security and Privacy, 2013.",
+    "doi": "10.1109/sp.2013.41",
+    "catalogId": "CL18452",
+    "checkedUtc": "2026-12-23",
+    "note": "Surveys and categorizes prominent security issues with HTTPS and its certificate trust model, and compares proposals for strengthening the certificate infrastructure: background for the trust-store and CA-compromise exhibits."
+  },
+  {
+    "label": "Curve status · Dec 2026",
+    "citation": "Crypto Lab. Curve status · Dec 2026: shared dated notice and source links. Reviewed 12 December 2026.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-12",
+    "officialSource": "https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md",
+    "linkLabel": "Dated notice and sources",
+    "noDoiReason": "A dated policy and advisory notice kept in the Crypto Lab repository; it has no DOI.",
+    "note": "Shared dated policy, advisory and reporting sources behind the curve status notice on this page."
+  },
+  {
+    "label": "Chrome’s HTTPS announcement",
+    "citation": "Google Chrome. Policy announcement on the Google blog, 3 December 2026.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-12",
+    "officialSource": "https://blog.google/security/keeping-https-connections-safe-in-chrome/",
+    "linkLabel": "Chrome announcement",
+    "noDoiReason": "A browser vendor’s policy announcement published on its own blog; it has no DOI.",
+    "note": "CA-key scope and replacement chains, the policy explained in the Chrome policy panel."
+  },
+  {
+    "label": "Chrome Root Program clarification",
+    "citation": "Chrome Root Program. Clarification of the CA-key policy scope, CCADB public discussion list, 11 December 2026.",
+    "doi": null,
+    "catalogId": null,
+    "checkedUtc": "2026-12-12",
+    "officialSource": "https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o",
+    "linkLabel": "Root Program scope",
+    "noDoiReason": "A root program’s post to a public mailing list; it has no DOI.",
+    "note": "The leaf-key and private-PKI exceptions to the CA-key rule."
   }
 ]

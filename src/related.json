@@ -1,0 +1,7 @@
+[
+  { "id": "merkle-vault", "title": "Merkle Vault" },
+  { "id": "web-of-trust", "title": "Web of Trust" },
+  { "id": "dilithium-seal", "title": "Dilithium Seal" },
+  { "id": "pq-rotation", "title": "PQ Rotation" },
+  { "id": "kerberos", "title": "Kerberos v5" }
+]

@@ -103,6 +103,58 @@
       "checkedUtc": "2026-12-21T23:17:07.165667+00:00",
       "catalogIdentityStatus": "Current Master Catalog identity unresolved; no catalog identifier inferred.",
       "editionNote": "Published RFC edition; title, author order and publication date checked against the RFC Editor text."
+    },
+    {
+      "doi": "10.1109/sp.2014.15",
+      "title": "Using Frankencerts for Automated Adversarial Testing of Certificate Validation in SSL/TLS Implementations",
+      "authors": [
+        "Chad Brubaker",
+        "Suman Jana",
+        "Baishakhi Ray",
+        "Sarfraz Khurshid",
+        "Vitaly Shmatikov"
+      ],
+      "year": 2014,
+      "venue": "IEEE Symposium on Security and Privacy",
+      "catalogId": "CL18461",
+      "citation": "C. Brubaker, S. Jana, B. Ray, S. Khurshid, V. Shmatikov. Using Frankencerts for Automated Adversarial Testing of Certificate Validation in SSL/TLS Implementations. IEEE Symposium on Security and Privacy, 2014.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2014.15",
+      "catalogIdentityStatus": "Title and year match the Master Catalog row, which lists no authors; authors are from OpenAlex."
+    },
+    {
+      "doi": "10.1109/sp.2017.17",
+      "title": "CRLite: A Scalable System for Pushing All TLS Revocations to All Browsers",
+      "authors": [
+        "James Larisch",
+        "David R. Choffnes",
+        "Dave Levin",
+        "Bruce MacDowell Maggs",
+        "Alan E. Mislove",
+        "Christo Wilson"
+      ],
+      "year": 2017,
+      "venue": "IEEE Symposium on Security and Privacy",
+      "catalogId": "CL18431",
+      "citation": "J. Larisch, D. Choffnes, D. Levin, B. M. Maggs, A. Mislove, C. Wilson. CRLite: A Scalable System for Pushing All TLS Revocations to All Browsers. IEEE Symposium on Security and Privacy, 2017.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2017.17",
+      "catalogIdentityStatus": "Title and year match the Master Catalog row, which lists no authors; authors are from OpenAlex."
+    },
+    {
+      "doi": "10.1109/sp.2013.41",
+      "title": "SoK: SSL and HTTPS: Revisiting Past Challenges and Evaluating Certificate Trust Model Enhancements",
+      "authors": [
+        "Jeremy Clark",
+        "Paul C. van Oorschot"
+      ],
+      "year": 2013,
+      "venue": "IEEE Symposium on Security and Privacy",
+      "catalogId": "CL18452",
+      "catalogIdentityStatus": "Title matches the Master Catalog row, which lists no authors and dates it 2012; OpenAlex dates the published proceedings paper 2013, and authors are from OpenAlex.",
+      "citation": "J. Clark, P. C. van Oorschot. SoK: SSL and HTTPS: Revisiting Past Challenges and Evaluating Certificate Trust Model Enhancements. IEEE Symposium on Security and Privacy, 2013.",
+      "checkedUtc": "2026-12-23",
+      "metadataSource": "https://api.openalex.org/works/doi:10.1109/sp.2013.41"
     }
   ],
   "enrichmentScope": "Add directly relevant standards for existing implementation panels and deployment discussion. Preserve earlier citations, application behavior and rollout acceptance states."

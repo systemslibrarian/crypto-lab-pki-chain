@@ -898,14 +898,6 @@ function exhibitsMarkup(state: AppState): string {
       <p class="teach"><strong>Why say this out loud:</strong> a demo that showed <code>JSON.stringify</code> output under a badge reading &ldquo;X.509 &middot; RFC 5280&rdquo; would teach a learner that they had seen a certificate. They have not &mdash; they have seen what a certificate <em>means</em>. Real X.509 is an ASN.1/DER structure, and a large share of the CVEs in this area live in the gap between the two: in how bytes are parsed, not in how signatures are checked. That gap is exactly what this lab omits.</p>
     </section>
 
-    <section class="panel exhibit" aria-labelledby="further-reading-heading">
-      <h2 id="further-reading-heading">Further reading</h2>
-      <ul>
-        <li><a href="https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md">Curve status · Dec 2026</a> — shared dated policy, advisory and reporting sources.</li>
-        <li><a href="https://blog.google/security/keeping-https-connections-safe-in-chrome/">Chrome’s HTTPS announcement</a> and <a href="https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o">Root Program clarification</a> — CA-key scope, replacement chains and the leaf/private-PKI exceptions.</li>
-      </ul>
-    </section>
-
     <footer class="panel footer-note" role="contentinfo">
       <p>Related demos:
         <a href="https://systemslibrarian.github.io/crypto-lab-merkle-vault/">crypto-lab-merkle-vault</a> &middot;

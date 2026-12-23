@@ -103,11 +103,6 @@ The Browser, OS and Application trust stores in this lab are synthetic. Its ACCE
 
 WebCrypto support and signature size do not establish browser acceptance. The P-256 size profile is a measured teaching example, not a claim of a universal WebPKI baseline. The December announcements do not publish a P-256 attack.
 
-## Further reading
-
-- [Curve status · Dec 2026](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md) — the shared dated notice and its source record.
-- [Chrome’s HTTPS announcement][chrome] and [Root Program scope][chrome-scope] — CA-key policy, replacement chains and exceptions.
-
 ## How to Run Locally
 
 ```bash
@@ -116,13 +111,6 @@ cd crypto-lab-pki-chain
 npm install
 npm run dev
 ```
-
-## Related Demos
-- [crypto-lab-merkle-vault](https://systemslibrarian.github.io/crypto-lab-merkle-vault/) — SHA-256 Merkle trees and inclusion proofs, the data structure behind Certificate Transparency.
-- [crypto-lab-web-of-trust](https://systemslibrarian.github.io/crypto-lab-web-of-trust/) — the decentralized PGP trust-graph alternative to hierarchical CA trust.
-- [crypto-lab-dilithium-seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/) — ML-DSA signatures, the post-quantum option compared against P-256 in this chain.
-- [crypto-lab-pq-rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/) — hybrid X.509 certificates and the operational PKI migration to post-quantum signatures.
-- [crypto-lab-kerberos](https://systemslibrarian.github.io/crypto-lab-kerberos/) — an alternative authentication model based on a trusted ticket-granting authority rather than certificate chains.
 
 ## Tests
 
@@ -160,12 +148,32 @@ Sebastian Paul, Yulia Kuzovkova, Norman Lahr and Ruben Niederhagen, *Mixed Certi
 
 <!-- BEGIN GENERATED FURTHER READING -->
 
+The research papers and specifications behind this lab: where each construction comes from, the attacks and analyses that test it, and the standards it follows. Each note says what that source adds to this lab.
+
 - **X.509 certificate profile.** D. Cooper, S. Santesson, S. Farrell, S. Boeyen, R. Housley, W. Polk. Internet X.509 Public Key Infrastructure Certificate and Certificate Revocation List (CRL) Profile. RFC 5280, RFC Editor, 2008. [doi:10.17487/RFC5280](https://doi.org/10.17487/RFC5280). The certificate and validation profile behind the trust-chain model.
 - **Service identity.** P. Saint-Andre, R. Salz. Service Identity in TLS. RFC 9525, 2023. [doi:10.17487/RFC9525](https://doi.org/10.17487/RFC9525). The identity-matching rules used with TLS certificates.
+- **Attacks on certificate validation code.** C. Brubaker, S. Jana, B. Ray, S. Khurshid, V. Shmatikov. Using Frankencerts for Automated Adversarial Testing of Certificate Validation in SSL/TLS Implementations. IEEE Symposium on Security and Privacy, 2014. [doi:10.1109/sp.2014.15](https://doi.org/10.1109/sp.2014.15). Differential testing with randomly mutated certificates found 208 discrepancies between TLS libraries, including validators that let any server with a version 1 certificate act as a rogue certificate authority for any domain. These are the basicConstraints and other extension checks that the Scope section says this lab’s JSON certificates leave out.
 - **Certificate Transparency version 1.** B. Laurie, A. Langley, E. Kasper. Certificate Transparency. RFC 6962, 2013. [doi:10.17487/RFC6962](https://doi.org/10.17487/RFC6962). The original CT protocol specification cited by the transparency exhibit.
 - **Online certificate status.** S. Santesson, M. Myers, R. Ankney, A. Malpani, S. Galperin, C. Adams. X.509 Internet Public Key Infrastructure Online Certificate Status Protocol - OCSP. RFC 6960, RFC Editor, 2013. [doi:10.17487/RFC6960](https://doi.org/10.17487/RFC6960). Defines OCSP response status, freshness and authorized responders. The lab uses directly issuer-signed JSON teaching responses, not the RFC’s DER wire format.
+- **Revocation checking in browsers.** J. Larisch, D. Choffnes, D. Levin, B. M. Maggs, A. Mislove, C. Wilson. CRLite: A Scalable System for Pushing All TLS Revocations to All Browsers. IEEE Symposium on Security and Privacy, 2017. [doi:10.1109/sp.2017.17](https://doi.org/10.1109/sp.2017.17). Explains why no major browser fully checked revocation, since CRLs, OCSP and stapling were each incomplete, insecure, slow to update or not private, and pushes all revocations to clients so they can fail closed when status is unavailable: the fail-open and strict policies of Exhibit 2.
 - **Automated certificate issuance.** R. Barnes, J. Hoffman-Andrews, D. McCarney, J. Kasten. Automatic Certificate Management Environment (ACME). RFC 8555, RFC Editor, 2019. [doi:10.17487/RFC8555](https://doi.org/10.17487/RFC8555). The issuance and certificate-chain delivery protocol discussed under Real-World Usage. The lab does not run an ACME client or server.
+- **Survey of the HTTPS certificate trust model.** J. Clark, P. C. van Oorschot. SoK: SSL and HTTPS: Revisiting Past Challenges and Evaluating Certificate Trust Model Enhancements. IEEE Symposium on Security and Privacy, 2013. [doi:10.1109/sp.2013.41](https://doi.org/10.1109/sp.2013.41). Surveys and categorizes prominent security issues with HTTPS and its certificate trust model, and compares proposals for strengthening the certificate infrastructure: background for the trust-store and CA-compromise exhibits.
+- **Curve status · Dec 2026.** Crypto Lab. Curve status · Dec 2026: shared dated notice and source links. Reviewed 12 December 2026. [Dated notice and sources](https://github.com/systemslibrarian/crypto-lab/blob/main/docs/curve-status-2026-12.md). Shared dated policy, advisory and reporting sources behind the curve status notice on this page.
+- **Chrome’s HTTPS announcement.** Google Chrome. Policy announcement on the Google blog, 3 December 2026. [Chrome announcement](https://blog.google/security/keeping-https-connections-safe-in-chrome/). CA-key scope and replacement chains, the policy explained in the Chrome policy panel.
+- **Chrome Root Program clarification.** Chrome Root Program. Clarification of the CA-key policy scope, CCADB public discussion list, 11 December 2026. [Root Program scope](https://groups.google.com/a/ccadb.org/g/public/c/E4M_IG6VT_o). The leaf-key and private-PKI exceptions to the CA-key rule.
 
 <!-- END GENERATED FURTHER READING -->
 
 The page and this list share `src/reading.json`. Run `npm run reading:write` in the application directory after editing it; the build runs `npm run reading:check`. [The verification record](docs/doi-verification.json) records bibliographic metadata and editions. Existing cryptographic code and dated research claims are unchanged.
+
+## Related demos
+
+<!-- BEGIN GENERATED RELATED DEMOS -->
+
+- [Merkle Vault](https://systemslibrarian.github.io/crypto-lab-merkle-vault/)
+- [Web of Trust](https://systemslibrarian.github.io/crypto-lab-web-of-trust/)
+- [Dilithium Seal](https://systemslibrarian.github.io/crypto-lab-dilithium-seal/)
+- [PQ Rotation](https://systemslibrarian.github.io/crypto-lab-pq-rotation/)
+- [Kerberos v5](https://systemslibrarian.github.io/crypto-lab-kerberos/)
+
+<!-- END GENERATED RELATED DEMOS -->
