@@ -1,0 +1,530 @@
+{
+ "about": "Scenarios with answers worked out by hand. The page and the kit both have to reproduce them. Times are hours from the moment of the check.",
+ "cases": [
+  {
+   "why": "The four settings of the page: current good, no response, expired good and wrong signer, first under fail open. A gap in the evidence is accepted, a wrong signature is not.",
+   "info": {
+    "visits": [
+     {
+      "visit": "V1",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V2",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": null,
+      "intermediate_ocsp": null
+     },
+     {
+      "visit": "V3",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -48,
+       "next_update": -24
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V4",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "leaf",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V5",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V6",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": null,
+      "intermediate_ocsp": null
+     }
+    ]
+   },
+   "accepted": [
+    true,
+    true,
+    true,
+    false,
+    true,
+    false
+   ]
+  },
+  {
+   "why": "The strict policy needs a current good answer for both certificates. One gap is enough to reject.",
+   "info": {
+    "visits": [
+     {
+      "visit": "V1",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": null
+     },
+     {
+      "visit": "V2",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": null,
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V3",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -48,
+       "next_update": -24
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V4",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": 12,
+       "next_update": 60
+      }
+     },
+     {
+      "visit": "V5",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V6",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -1,
+       "next_update": 1
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -72,
+       "next_update": 72
+      }
+     }
+    ]
+   },
+   "accepted": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "why": "A stolen key. The thief signs with the key of the CA, so the signatures verify and good answers count. Only a revoked answer from the issuer above stops the chain.",
+   "info": {
+    "visits": [
+     {
+      "visit": "V1",
+      "policy": "strict",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V2",
+      "policy": "fail_open",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": null,
+      "intermediate_ocsp": null
+     },
+     {
+      "visit": "V3",
+      "policy": "strict",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "revoked",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V4",
+      "policy": "fail_open",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "revoked",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V5",
+      "policy": "strict",
+      "stolen_key": "root",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V6",
+      "policy": "fail_open",
+      "stolen_key": "root",
+      "leaf_ocsp": null,
+      "intermediate_ocsp": null
+     }
+    ]
+   },
+   "accepted": [
+    true,
+    true,
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "why": "Who may sign. The thief of the intermediate key can answer for the leaf, but not for the intermediate itself. A wrong signature rejects under both policies, whatever it says.",
+   "info": {
+    "visits": [
+     {
+      "visit": "V1",
+      "policy": "fail_open",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V2",
+      "policy": "strict",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V3",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V4",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": null,
+      "intermediate_ocsp": {
+       "status": "unknown",
+       "signed_with": "leaf",
+       "this_update": -48,
+       "next_update": -24
+      }
+     },
+     {
+      "visit": "V5",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "unknown",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": null
+     },
+     {
+      "visit": "V6",
+      "policy": "strict",
+      "stolen_key": "root",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     }
+    ]
+   },
+   "accepted": [
+    false,
+    false,
+    false,
+    false,
+    true,
+    true
+   ]
+  },
+  {
+   "why": "Old answers and unknown answers. An expired revoked answer is only stale in this lab, so fail open accepts it. Unknown is not good, so strict rejects it.",
+   "info": {
+    "visits": [
+     {
+      "visit": "V1",
+      "policy": "fail_open",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "revoked",
+       "signed_with": "root",
+       "this_update": -60,
+       "next_update": -12
+      }
+     },
+     {
+      "visit": "V2",
+      "policy": "strict",
+      "stolen_key": "intermediate",
+      "leaf_ocsp": {
+       "status": "good",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "revoked",
+       "signed_with": "root",
+       "this_update": -60,
+       "next_update": -12
+      }
+     },
+     {
+      "visit": "V3",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "unknown",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "unknown",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V4",
+      "policy": "strict",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "unknown",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V5",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "revoked",
+       "signed_with": "intermediate",
+       "this_update": -24,
+       "next_update": 48
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     },
+     {
+      "visit": "V6",
+      "policy": "fail_open",
+      "stolen_key": "none",
+      "leaf_ocsp": {
+       "status": "revoked",
+       "signed_with": "intermediate",
+       "this_update": 6,
+       "next_update": 30
+      },
+      "intermediate_ocsp": {
+       "status": "good",
+       "signed_with": "root",
+       "this_update": -24,
+       "next_update": 48
+      }
+     }
+    ]
+   },
+   "accepted": [
+    true,
+    false,
+    true,
+    false,
+    false,
+    true
+   ]
+  }
+ ]
+}

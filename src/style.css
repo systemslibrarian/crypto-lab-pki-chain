@@ -161,10 +161,11 @@ h2 {
   font-size: clamp(1.35rem, 2.4vw, 2rem);
 }
 
-p,
-li,
-label,
-button {
+/* The Challenge panel brings its own text, labels and code, so these rules leave it out. */
+p:not(:where(#challenge *)),
+li:not(:where(#challenge *)),
+label:not(:where(#challenge *)),
+button:not(:where(#challenge *)) {
   font-size: 0.95rem;
   line-height: 1.45;
 }
@@ -394,7 +395,7 @@ a:hover {
   color: var(--accent-ink);
 }
 
-code {
+code:not(:where(#challenge *)) {
   font-family: var(--font-mono);
   font-size: 0.84em;
   padding: 0.05rem 0.3rem;
@@ -1088,7 +1089,7 @@ input:focus-visible {
   justify-content: center;
 }
 
-label {
+label:not(:where(#challenge *)) {
   min-height: 44px;
   display: inline-flex;
   align-items: center;
@@ -1233,6 +1234,49 @@ input[type='checkbox'] {
   /* An odd last cell takes the whole row. */
   .exhibit-strip > ol > li:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
+
+/* The Challenge. The shared panel brings its own stylesheet and reads the --student-* names;
+   they point at this lab's own colours. */
+.cl-hero + .challenge-callout { margin: 1rem 0 0; border: 1px solid var(--accent-ink); background: var(--surface); }
+.cl-hero + .challenge-callout a { color: var(--accent-ink); font-weight: 700; }
+#challenge {
+  --student-accent: var(--accent-ink);
+  --student-accent-hover: #f7c48d;
+  --student-accent-ink: #0f1215;
+  --student-bg: var(--bg);
+  --student-bg-raised: var(--surface-2);
+  --student-surface: var(--surface);
+  --student-surface-2: var(--surface-2);
+  --student-surface-3: #323d49;
+  --student-border: var(--control-border);
+  --student-border-strong: #9fabb9;
+  --student-text: var(--text);
+  --student-text-dim: #cbd3db;
+  --student-text-muted: var(--muted);
+  --student-neutral: var(--muted);
+  --student-neutral-bg: var(--surface-2);
+  --student-ok: var(--ok);
+  --student-ok-bg: #10301f;
+  --student-ok-ink: var(--text);
+  --student-warning: var(--unknown);
+  --student-warning-bg: #33290f;
+  --student-alarm: var(--fail);
+  --student-alarm-bg: #3a1a1a;
+  --student-alarm-ink: var(--text);
+  --student-mono: ui-monospace, Menlo, Consolas, monospace;
+  --student-display: system-ui, Arial, sans-serif;
+  scroll-margin-top: 5rem;
+  margin: 1.5rem 0;
+  padding: clamp(1rem, 2vw, 1.5rem);
+  border: 1px solid var(--control-border);
+  border-radius: 10px;
+  background: var(--surface);
+}
+#challenge details { padding: .8rem 1rem; }
+#challenge #student-trace { max-height: 20rem; overflow-y: auto; }
+/* This lab removes the browser's margins everywhere. The panel's text needs them back. */
+:where(#challenge) :is(h3, h4, p, ul, ol, dl, pre) { margin: revert; }
+:where(#challenge) :is(ul, ol) { padding: revert; }
 
 /* The end of the page: Further reading, Related demos and the scripture footer,
    after <main> in the page column. */

@@ -1,6 +1,8 @@
 import { siblingsView } from './siblings-view';
 import './style.css';
 import { curveStatusMarkup } from './curve-status';
+import { placeCallout } from './challenge/panel';
+import { mountPkiChainChallenge } from './student-challenge';
 import {
   createCtLog,
   issueLogCertificate,
@@ -77,7 +79,7 @@ if (!app) {
 // Dismissal lasts for this page view, including interactive re-renders.
 let curveStatusDismissed = false;
 
-/** The exhibit strip under the hero: each exhibit's id and its own short title, in page order. */
+/** The exhibit strip under the hero: each exhibit's id and its own short title, in page order, and then the Challenge. */
 const EXHIBITS: ReadonlyArray<readonly [string, string]> = [
   ['exhibit-1', 'The Chain'],
   ['exhibit-2', 'Chain Validation'],
@@ -85,6 +87,7 @@ const EXHIBITS: ReadonlyArray<readonly [string, string]> = [
   ['exhibit-4', 'CA Compromise'],
   ['exhibit-5', 'Certificate Transparency'],
   ['exhibit-6', 'PQ Migration'],
+  ['challenge', 'Challenge'],
 ];
 
 /**
@@ -1139,6 +1142,8 @@ function render(state: AppState): void {
   });
   app!.querySelector('#sibling-mount')?.replaceWith(siblingView);
   markExhibitStrip();
+  // The callout to the Challenge stands under the hero, which was just drawn again.
+  placeCallout();
 }
 
 async function init(): Promise<void> {
@@ -1185,4 +1190,5 @@ async function init(): Promise<void> {
 }
 
 void init();
+mountPkiChainChallenge(document.querySelector<HTMLElement>('#challenge')!);
 

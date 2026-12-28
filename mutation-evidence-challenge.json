@@ -1,0 +1,40 @@
+{
+  "recordedAt": "2026-12-28T01:01:06.486Z",
+  "testFile": "src/challenge",
+  "sourceSha256": "98738604d3a74d7cbbce326098660d6b8343fbe5322e7e48a6cc02d29d63809c",
+  "baselineArtifactSha256": "0c9fad9fb69e4ce84f9a2edaed75c865f6d5aa6b184c8d169f00e4f76201d571",
+  "restoredArtifactSha256": "0c9fad9fb69e4ce84f9a2edaed75c865f6d5aa6b184c8d169f00e4f76201d571",
+  "mutations": [
+    {
+      "name": "a game with a wrong prediction is won",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "dd58e7b0074db416028fac754609cb6681d96fa71fa069e1ab16f604ec8aa816",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "a wrong prediction counts as right",
+      "file": "src/challenge/scenario-game.ts",
+      "artifactSha256": "ec66785aa605035eb387f6bcd81c594d9bdf9a3cd19f83f687e14f278f83b75e",
+      "failedTest": "is won only when every prediction is right"
+    },
+    {
+      "name": "the intermediate's response is never sent",
+      "file": "src/challenge/which-chains-are-accepted.ts",
+      "artifactSha256": "9991308b4ac7eae538a2fd3618cfa68ca1b5899660e2708804cf37b1051896cf",
+      "failedTest": "reproduces every visit that was worked out by hand, with real certificates"
+    },
+    {
+      "name": "every client is strict",
+      "file": "src/challenge/which-chains-are-accepted.ts",
+      "artifactSha256": "af44d9f460069363d98c68d901cfacbdaa53c9667c024eeb2493fd1c9dd313c1",
+      "failedTest": "reproduces every visit that was worked out by hand, with real certificates"
+    },
+    {
+      "name": "every response is signed with the right key",
+      "file": "src/challenge/which-chains-are-accepted.ts",
+      "artifactSha256": "4a0c30e30cd96290ad3961516fa3ecd69a85054b3bb306448987a806bf42da50",
+      "failedTest": "reproduces every visit that was worked out by hand, with real certificates"
+    }
+  ],
+  "allKilled": true
+}

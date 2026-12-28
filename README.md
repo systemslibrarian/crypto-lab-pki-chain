@@ -53,6 +53,8 @@ The demo provides six interactive exhibits:
 5. **Certificate Transparency** — submit certificates to a simulated append-only log and see the **actual RFC 6962 Merkle tree drawn as a node diagram**. Clicking a leaf (or *Inclusion Proof*) highlights the target leaf, lights up exactly the `log₂(n)` audit-path sibling hashes needed to rebuild the root, dims the rest, and shows the recomputed root next to the log's stored root so `verify=true` reads as *these two hashes match*. Consistency proofs and misissuance monitoring run on the same live log.
 6. **PQ Migration** — compare classical P-256, ML-DSA, and hybrid post-quantum signature footprints drawn to scale, with each bar tagged **measured** (computed live from this lab's chain) or **reference** (FIPS 204 spec value).
 
+A Python **Challenge** follows the exhibits. Students predict which chains the validator accepts.
+
 A **Reset lab** button restores every scenario to its defaults, and **CRL** / **OCSP** checkboxes simulate leaf revocation. Exhibit 2 also compares no response, current issuer-signed good responses, an authentic but stale leaf response, and a response signed by the wrong key. The signatures cover fixed-order JSON using WebCrypto ECDSA P-256; these are not RFC 6960 DER messages or a production OCSP client. The response scenario covers both leaf and intermediate certificates; the CRL and revoked status checkboxes remain unsigned teaching inputs. The default fail-open choice illustrates acceptance without positive evidence, not verified non-revocation.
 
 Ordinary submissions issue a new serial and sign it with the demo intermediate CA. An inclusion proof covers the submitted JSON entry. Verifying that proof alone does not validate the certificate or its issuer. The separate monitor checks for an unexpected issuer name.
@@ -60,6 +62,29 @@ Ordinary submissions issue a new serial and sign it with the demo intermediate C
 RFC 5280 §§6.1–6.1.1 treat the trust anchor as an input to path validation. This example adds explicit validity and self-signature checks to the root fixture and checks the intermediate and leaf separately.
 
 The Merkle tree hashing follows RFC 6962 §2.1 — leaves prefixed with `0x00`, interior nodes with `0x01`, and trees split at the largest power of two with no lone-node duplication — so inclusion and consistency proofs are the same compact `O(log n)` artifacts a real CT log produces, not a recomputation over the whole log.
+
+## Challenge: Which Chains Are Accepted?
+
+The [Challenge panel](https://systemslibrarian.github.io/crypto-lab-pki-chain/#challenge) lets students write and run Python in the page. It has one exercise, at advanced level.
+
+| The program receives | It must return |
+| --- | --- |
+| six visits, each with the policy of the client, the CA key that was stolen, if any, and up to two OCSP responses with their status, signer and times | a list of six answers: `True` if the validator accepts the chain, and `False` if not |
+
+A game is won only when all answers agree with the lab. The lab computes no outcome before it has the answers. It then makes real certificates and signed responses, also with the stolen key, and calls `validateChain`, the validator of exhibit 2.
+
+| Program | Predicted wins | Why |
+| --- | --- | --- |
+| The worked solution | every game | It judges the evidence for both certificates and then applies the policy. |
+| The starter, which answers `False` for everything | none | In every game at least two chains are accepted. |
+| A program that asks about the leaf only | none | In every game the evidence about the intermediate changes a verdict. |
+| The best guess without the facts | 1 in 50 | The answers are drawn first, and the 50 possible lists are equally likely. |
+
+The page counts wins over 10 to 20 fresh games and shows the success rate with a 95% interval. An exception, a wrong return type or a timeout stops the run as an error and is never counted as a win. The client is not told about a theft. The game shows that signatures made with a stolen key still verify, and that revocation helps only through evidence that reaches the client.
+
+The rules of the game are in `src/challenge/which-chains-are-accepted.ts`. Python runs in the browser with Pyodide, which is served from this site and is loaded only after the first run.
+
+**Python kit.** The panel links to `pki-chain-python-kit.zip`, which plays the same game on your own computer. It needs Python 3.10 or newer and nothing else. Python's standard library has no signatures, so the kit has a small Schnorr signature of its own. Its source is in [`python/`](python/), with its own [README](python/README.md).
 
 ## What Can Go Wrong
 
@@ -123,6 +148,13 @@ A cryptography lab should prove its own crypto, so the math is covered by an exe
 - **CA compromise** — root compromise distrusts the whole subtree; intermediate compromise spares the root.
 - **RFC 6962 Merkle proofs** — inclusion and consistency proofs verify for every leaf and every `old < new` size up to eight, stay `O(log n)` in size, and are rejected when any root or proof node is corrupted.
 - **Drawable tree fidelity** — the tree rendered in Exhibit 5 recomputes to the same root as the log, and the sibling hashes it highlights on the audit path are exactly the RFC 6962 proof hashes — so the visualization can never light up a fabricated path.
+
+The Challenge adds:
+
+- 11 unit tests: scenarios worked out by hand and run with the lab's own code, the win and lose check, fresh scenarios, and every refused answer.
+- 15 tests of the Python kit, which run with `npm test` and need only Python 3.10 or newer.
+- 13 browser tests that run real Python in the page, with an axe check of the finished panel at three widths.
+- `npm run test:challenge-mutations`, which makes 5 deliberate mistakes in the rules, one at a time, and requires a named test to fail for each. The record is `mutation-evidence-challenge.json`.
 
 ## Publishing requests
 
