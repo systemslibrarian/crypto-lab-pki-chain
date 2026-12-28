@@ -386,10 +386,11 @@ function tamperCouplingMarkup(state: AppState): string {
 
 /**
  * Exhibit 4 contrast panel: for each link, show the cryptographic signature
- * result next to the policy trust decision (distrusted when the CA is
- * compromised). This is the whole "key stolen ≠ signature invalid" lesson made
- * visible: with no tamper applied, compromising a CA drops the trust column
- * while every signature keeps verifying.
+ * result next to what a client should distrust once it learns of the theft.
+ * validateChain is not told about a compromise, so its verdict stays the same.
+ * This is the whole "key stolen ≠ signature invalid" lesson made visible: with
+ * no tamper applied, compromising a CA drops the trust column while every
+ * signature keeps verifying.
  *
  * The signature column reads the LIVE validation, not the pristine baseline.
  * Reading the baseline meant that with a tamper ALSO applied this table printed
@@ -417,7 +418,7 @@ function compromiseLinksMarkup(state: AppState): string {
         <tr class="${distrusted ? 'row-distrusted' : ''}">
           <th scope="row">${NODE_NAME[node]}</th>
           <td class="${verifies ? 'pass' : 'fail'}"><span aria-hidden="true">${verifies ? '✓' : '✗'}</span> ${verifies ? 'signature verifies' : 'signature fails'}</td>
-          <td class="${distrusted ? 'fail' : ''}"><span aria-hidden="true">${distrusted ? '✗' : '–'}</span> ${distrusted ? 'distrusted due to CA compromise' : 'Outside the marked subtree'}</td>
+          <td class="${distrusted ? 'fail' : ''}"><span aria-hidden="true">${distrusted ? '✗' : '–'}</span> ${distrusted ? 'should be distrusted: CA compromised' : 'Outside the marked subtree'}</td>
         </tr>`;
     })
     .join('');
@@ -430,10 +431,10 @@ function compromiseLinksMarkup(state: AppState): string {
   let contrast: string;
   if (anyCompromise && allSignaturesVerify) {
     contrast =
-      'In this chain every <strong>signature still verifies</strong>. The marked CA and its descendants are distrusted because the CA is compromised.';
+      'In this chain every <strong>signature still verifies</strong>. A client that learns of the theft should distrust the marked CA and its descendants. The validator in Exhibit 2 is not told about the theft, so its verdict does not change.';
   } else if (anyCompromise) {
     contrast =
-      'Both failure modes are running at once. A row marked <strong>signature fails</strong> has an invalid signature. CA compromise also affects each link in the marked subtree, including any with a failed signature.';
+      'Both failure modes are running at once. A row marked <strong>signature fails</strong> has an invalid signature. CA compromise also affects each link in the marked subtree, including any with a failed signature. The validator in Exhibit 2 is not told about the theft.';
   } else if (allSignaturesVerify) {
     contrast =
       'All three signatures verify. No CA is marked as compromised. Exhibit 3 shows the chain decision for the selected trust store.';
@@ -612,7 +613,7 @@ function merkleTreeMarkup(state: AppState): string {
     ${rootCompare}
     <p class="ct-hint">${
       hasProof
-        ? 'Only the highlighted siblings travel with the proof — the dimmed nodes stay secret, which is why the proof is O(log n), not the whole log.'
+        ? 'Only the highlighted siblings travel with the proof — the dimmed nodes are not needed to rebuild the root, which is why the proof is O(log n), not the whole log.'
         : 'Click any leaf box (or &ldquo;Inclusion Proof&rdquo;) to prove it is in the log; the tree will light up exactly the sibling hashes needed to rebuild the root.'
     }</p>
   `;
@@ -866,7 +867,7 @@ ${EXHIBITS.map(([id, title], i) => `        <li><a class="exhibit-strip-item" hr
 
     <section class="panel exhibit" id="exhibit-4" aria-labelledby="ex4-heading">
       <h2 id="ex4-heading">Exhibit 4 &mdash; CA Compromise</h2>
-      <p class="caption">Mark a CA as compromised and observe cascading distrust across its issued subtree.</p>
+      <p class="caption">Mark a CA as compromised and see which certificates in its issued subtree should be distrusted.</p>
       <div class="tab-row" role="tablist" aria-label="Compromise scenario">
         <button class="tab ${state.compromisedCa === null ? 'active' : ''}" data-compromise="none" type="button" role="tab" aria-selected="${state.compromisedCa === null}">No Compromise</button>
         <button class="tab ${state.compromisedCa === 'intermediate' ? 'active' : ''}" data-compromise="intermediate" type="button" role="tab" aria-selected="${state.compromisedCa === 'intermediate'}">Intermediate Compromised</button>

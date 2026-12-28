@@ -1,38 +1,38 @@
 {
-  "recordedAt": "2026-12-28T01:01:06.486Z",
+  "recordedAt": "2026-12-28T16:32:08.305Z",
   "testFile": "src/challenge",
   "sourceSha256": "98738604d3a74d7cbbce326098660d6b8343fbe5322e7e48a6cc02d29d63809c",
-  "baselineArtifactSha256": "0c9fad9fb69e4ce84f9a2edaed75c865f6d5aa6b184c8d169f00e4f76201d571",
-  "restoredArtifactSha256": "0c9fad9fb69e4ce84f9a2edaed75c865f6d5aa6b184c8d169f00e4f76201d571",
+  "baselineArtifactSha256": "660f41a9f0ac7feb9c1dee2bf2276cb04e2ed061c8d0394708b6ee57e13f1703",
+  "restoredArtifactSha256": "660f41a9f0ac7feb9c1dee2bf2276cb04e2ed061c8d0394708b6ee57e13f1703",
   "mutations": [
     {
       "name": "a game with a wrong prediction is won",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "dd58e7b0074db416028fac754609cb6681d96fa71fa069e1ab16f604ec8aa816",
+      "artifactSha256": "c69dced2ac58a31c3aed46d7f486ed5b4191910797443327667d436fc637fb95",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "a wrong prediction counts as right",
       "file": "src/challenge/scenario-game.ts",
-      "artifactSha256": "ec66785aa605035eb387f6bcd81c594d9bdf9a3cd19f83f687e14f278f83b75e",
+      "artifactSha256": "8b21d3fe83f122707907b3ab59a2e7168df25f7f870efaf892bf48e71def323a",
       "failedTest": "is won only when every prediction is right"
     },
     {
       "name": "the intermediate's response is never sent",
       "file": "src/challenge/which-chains-are-accepted.ts",
-      "artifactSha256": "9991308b4ac7eae538a2fd3618cfa68ca1b5899660e2708804cf37b1051896cf",
+      "artifactSha256": "a436c5af97b641fa5011b9d4aba4c7ead136be925cf67a5d571331d6d1b8b6d5",
       "failedTest": "reproduces every visit that was worked out by hand, with real certificates"
     },
     {
       "name": "every client is strict",
       "file": "src/challenge/which-chains-are-accepted.ts",
-      "artifactSha256": "af44d9f460069363d98c68d901cfacbdaa53c9667c024eeb2493fd1c9dd313c1",
+      "artifactSha256": "baf39d5fefabde86f0f870e1eacf89c4cdedf7e2c8aeb4b41fc3b8cf02929f55",
       "failedTest": "reproduces every visit that was worked out by hand, with real certificates"
     },
     {
       "name": "every response is signed with the right key",
       "file": "src/challenge/which-chains-are-accepted.ts",
-      "artifactSha256": "4a0c30e30cd96290ad3961516fa3ecd69a85054b3bb306448987a806bf42da50",
+      "artifactSha256": "fe27440162f962923d5bc3635576c2dbfd94da4c752dbe4148401ab31ae622d7",
       "failedTest": "reproduces every visit that was worked out by hand, with real certificates"
     }
   ],

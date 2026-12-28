@@ -708,7 +708,7 @@ test('inclusion proofs are O(log n) and rebuild exactly the stored root', async 
   }
 
   // The proof must be a proof, not a redraw of the whole log: nodes off the path
-  // are dimmed and stay secret.
+  // are dimmed and are not part of the proof.
   expect(await page.locator('.mtree-node.is-dim').count()).toBeGreaterThan(0);
 });
 
